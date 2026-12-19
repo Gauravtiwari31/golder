@@ -180,6 +180,7 @@ for (const b of document.querySelectorAll("[data-do]")) {
 $("tab-qr").addEventListener("click", () => { if (tab !== "qr") { tab = "qr"; post("qr"); } });
 $("tab-phone").addEventListener("click", () => { tab = "phone"; render(state); $("phone").focus(); });
 $("mount").addEventListener("click", () => post("mount", { place: $("place").value }));
+$("help-open").addEventListener("click", () => $("help").showModal());
 $("use-basic").addEventListener("click", e => whileDisabled(e.target, () => post("mount", { place: $("place").value })));
 $("autostart").addEventListener("change", e => post("autostart", { on: e.target.checked }));
 $("logout").addEventListener("click", async () => {

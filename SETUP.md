@@ -7,6 +7,7 @@
 5. [Add another computer](#5-add-another-computer)
 6. [Update](#6-update) or [uninstall](#7-uninstall)
 7. [Fix a problem](#8-fix-a-problem)
+8. [Questions](#9-questions)
 
 ## 1. Get your Telegram API ID and API Hash
 
@@ -148,3 +149,37 @@ To delete the stored files too, delete the Golder channel in Telegram. This cann
 | PowerShell 7 reports "Null character in path" on the drive | This is a Windows bug in basic mode. Use Explorer, or select **Turn on full mode** in Golder. |
 
 **Still stuck?** [Open an issue](https://github.com/Gauravtiwari31/golder/issues) with your system version, what you did and the message you saw. Details are in `app.log` inside the `.tgvault` folder. The log can contain your file names, so remove anything private first. Never post your API Hash, login code, passphrase or any other file from that folder.
+
+## 9. Questions
+
+You can also read these in the app: select **Help**.
+
+**I lost my API ID or API Hash. Are my files gone?**
+No. Log in at my.telegram.org with the same phone number and open API development tools. Your API ID and API Hash are shown there.
+
+**My API Hash changed or stopped working. What do I do?**
+Your files are safe, because they are locked with your passphrase and not with the API Hash. If Golder asks for the keys, enter the new ones and log in with the same Telegram account. To change them yourself, select Log out, then Change API keys.
+
+**I forgot my passphrase. Can it be reset?**
+No. Nobody can reset it, and without it the files cannot be read. If Golder still opens on one of your computers, copy your files from the drive to a safe place now.
+
+**What if I change my phone number?**
+Use Change Number in Telegram's settings. Your account and files stay the same. A new Telegram account would not have your files.
+
+**What if my Telegram account is deleted or banned?**
+The files in it are lost. This is why you should keep another copy of important files. Telegram also deletes accounts that stay unused for a long time. You can see that time limit in Telegram under Settings, Privacy and Security.
+
+**My computer was lost or stolen.**
+On your phone, open Telegram, then Settings, Devices, and end the Golder session. Then install Golder on another computer and log in with the same account and passphrase.
+
+**Can I delete the original after copying?**
+Only after the upload is finished. Your computer can say the copy is done while Golder is still sending the file.
+
+**Is the space really 1 PB?**
+No. Windows needs a number to show, so Golder shows 1 PB. Telegram does not publish a total limit, and it can slow down or limit heavy use.
+
+**Can I open my files on my phone?**
+Not yet. Golder runs on Windows and macOS. In the Telegram app you only see encrypted pieces, which cannot be opened. Do not delete them.
+
+**Can other people or Telegram see my files?**
+Not their contents or names. These are encrypted on your computer. Telegram can see the size and number of the pieces and when you upload them.

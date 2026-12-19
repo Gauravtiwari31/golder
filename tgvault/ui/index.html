@@ -12,6 +12,7 @@
   <img src="icon.png" alt="" width="28" height="28">
   <strong>Golder</strong>
   <span id="account"></span>
+  <button id="help-open">Help</button>
 </header>
 
 <main>
@@ -139,6 +140,34 @@
   </section>
 </main>
 
+<dialog id="help" aria-labelledby="help-title">
+  <div class="help-top"><h1 id="help-title">Help</h1><form method="dialog"><button>Close</button></form></div>
+  <h2>Do</h2>
+  <ul>
+    <li>Save your vault passphrase in a password manager.</li>
+    <li>Keep another copy of files you cannot afford to lose.</li>
+    <li>Wait until Uploads shows nothing in progress or waiting before you delete the original.</li>
+    <li>Test with one small file first.</li>
+  </ul>
+  <h2>Don't</h2>
+  <ul>
+    <li>Do not share your API Hash, login codes, passphrase or the .tgvault folder with anyone.</li>
+    <li>Do not delete the Golder channel in Telegram, or any message in it. Older vaults use a channel named tgvault.</li>
+    <li>Do not keep databases or files that change all the time on the drive.</li>
+  </ul>
+  <h2>Questions</h2>
+  <details><summary>I lost my API ID or API Hash. Are my files gone?</summary><p>No. Log in at my.telegram.org with the same phone number and open API development tools. Your API ID and API Hash are shown there.</p></details>
+  <details><summary>My API Hash changed or stopped working. What do I do?</summary><p>Your files are safe, because they are locked with your passphrase and not with the API Hash. If Golder asks for the keys, enter the new ones and log in with the same Telegram account. To change them yourself, select Log out, then Change API keys.</p></details>
+  <details><summary>I forgot my passphrase. Can it be reset?</summary><p>No. Nobody can reset it, and without it the files cannot be read. If Golder still opens on one of your computers, copy your files from the drive to a safe place now.</p></details>
+  <details><summary>What if I change my phone number?</summary><p>Use Change Number in Telegram's settings. Your account and files stay the same. A new Telegram account would not have your files.</p></details>
+  <details><summary>What if my Telegram account is deleted or banned?</summary><p>The files in it are lost. This is why you should keep another copy of important files. Telegram also deletes accounts that stay unused for a long time. You can see that time limit in Telegram under Settings, Privacy and Security.</p></details>
+  <details><summary>My computer was lost or stolen.</summary><p>On your phone, open Telegram, then Settings, Devices, and end the Golder session. Then install Golder on another computer and log in with the same account and passphrase.</p></details>
+  <details><summary>Can I delete the original after copying?</summary><p>Only after the upload is finished. Your computer can say the copy is done while Golder is still sending the file.</p></details>
+  <details><summary>Is the space really 1 PB?</summary><p>No. Windows needs a number to show, so Golder shows 1 PB. Telegram does not publish a total limit, and it can slow down or limit heavy use.</p></details>
+  <details><summary>Can I open my files on my phone?</summary><p>Not yet. Golder runs on Windows and macOS. In the Telegram app you only see encrypted pieces, which cannot be opened. Do not delete them.</p></details>
+  <details><summary>Can other people or Telegram see my files?</summary><p>Not their contents or names. These are encrypted on your computer. Telegram can see the size and number of the pieces and when you upload them.</p></details>
+  <p class="hint"><a href="https://github.com/Gauravtiwari31/golder/blob/main/SETUP.md" target="_blank" rel="noreferrer">Full setup guide</a></p>
+</dialog>
 <dialog id="ask">
   <p id="ask-text"></p>
   <form method="dialog"><button value="no" id="ask-no">Cancel</button><button value="yes" class="primary" id="ask-yes"></button></form>

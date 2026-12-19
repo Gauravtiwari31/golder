@@ -56,7 +56,7 @@ class TelegramSession:
         # Retry forever: the drive must come back by itself after sleep or lost wifi.
         self.client = TelegramClient(str(home / "tg"), api_id, api_hash, flood_sleep_threshold=120,
                                      connection_retries=None, retry_delay=3,
-                                     device_model=NAME, app_version="0.1.1")
+                                     device_model=NAME, app_version="0.1.2")
         self.client.parse_mode = None
         self.phone = ""
 
