@@ -21,7 +21,7 @@ from .keeper import force_unmount, is_mounted
 from .mount import MountError, RcloneMount
 
 __all__ = ["Mount", "save_key", "load_key", "forget_key", "autostart_on", "set_autostart", "lock_file", "message",
-           "open_folder", "prepare", "start_tray", "start_window", "NFC_NAMES", "keep_local"]
+           "open_folder", "prepare", "start_tray", "start_window", "NFC_NAMES", "keep_local", "install_full_mode"]
 
 NFC_NAMES = True        # macOS may send é as e + accent; stored as one letter, like Windows does
 AGENT = Path.home() / f"Library/LaunchAgents/{NAME}.plist"
@@ -41,6 +41,10 @@ def find_rclone(home: Path) -> str | None:
         if p.is_file():
             return str(p)
     return shutil.which("rclone")
+
+
+async def install_full_mode(_home: Path, _show) -> None:
+    """Nothing to do: the installer brings rclone, and macOS needs no driver."""
 
 
 class Mount(RcloneMount):

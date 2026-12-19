@@ -27,6 +27,9 @@ ALLOW = "OPTIONS, GET, HEAD, PUT, DELETE, MKCOL, MOVE, COPY, PROPFIND, PROPPATCH
 DAV_HEADERS = {"DAV": "1, 2", "MS-Author-Via": "DAV", "Allow": ALLOW}
 WRITE_SLICE = 256 * 1024
 LOCK_SECONDS = 3600
+# Telegram publishes no total limit, but a drive must show one. (Windows ignores this in basic mode and
+# shows the size of C:, which is one reason the app asks for full mode first.)
+SHOWN_SIZE = 2**50
 ET.register_namespace("D", "DAV:")
 ET.register_namespace("Z", "urn:schemas-microsoft-com:")
 
@@ -107,10 +110,10 @@ class DavServer:
             return web.Response(status=404)
         root = ET.Element("{DAV:}multistatus")
         for n in [node] + (v.children(path) if depth == "1" and node.is_dir else []):
-            self.add_props(root, n)
+            self.add_props(root, n, v.totals()[1] if n is node else None)
         return xml_response(root)
 
-    def add_props(self, root, n: Node) -> None:
+    def add_props(self, root, n: Node, used: int | None = None) -> None:
         resp = el(root, "response")
         el(resp, "href", self.href(n))
         stat = el(resp, "propstat")
@@ -119,6 +122,9 @@ class DavServer:
         kind = el(prop, "resourcetype")
         if n.is_dir:
             el(kind, "collection")
+            if used is not None:
+                el(prop, "quota-used-bytes", str(used))
+                el(prop, "quota-available-bytes", str(max(0, SHOWN_SIZE - used)))
         else:
             el(prop, "getcontentlength", str(n.size))
             el(prop, "getcontenttype", content_type(n))

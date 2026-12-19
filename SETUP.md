@@ -40,17 +40,6 @@ You need Windows 10 or 11.
 1. Download **[Golder.exe](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe)**.
 2. Move it to a folder where it can stay, such as `Documents`, and open it. The first start can take a little while.
 3. If Windows shows "Windows protected your PC", select **More info**, then **Run anyway**. This appears because the file is not code-signed. Only download Golder from this repository.
-4. Recommended: turn on large-file support. Without it, the drive only accepts files up to 50 MB. Open **PowerShell** from the Start menu and run these one at a time:
-
-   ```powershell
-   winget install WinFsp.WinFsp
-   ```
-
-   ```powershell
-   winget install Rclone.Rclone
-   ```
-
-   Select **Yes** when Windows asks for permission. If the drive is already mounted, select **Unmount drive** and then **Mount drive** in Golder.
 
 ### Install from source
 
@@ -62,7 +51,7 @@ cd golder
 powershell -ExecutionPolicy Bypass -File install.ps1
 ```
 
-The installer adds a **Golder** shortcut to your Desktop and Start menu and opens the app. Keep the `golder` folder where it is, because the shortcuts use it. The script `setup-drive.ps1` turns on large-file support.
+The installer adds a **Golder** shortcut to your Desktop and Start menu and opens the app. Keep the `golder` folder where it is, because the shortcuts use it.
 
 ## 2b. Install on macOS
 
@@ -94,7 +83,9 @@ You can delete the `golder-main` folder afterwards. Large files work without any
 
    > **Save the passphrase in a password manager now.** It encrypts all your files. If you lose it, nobody can recover them.
 
-4. **Drive.** Golder mounts the drive. Select **Open drive** to see it.
+4. **Drive.** On Windows, select **Set up drive**. Golder downloads two free tools, WinFsp and rclone (about 35 MB). Select **Yes** when Windows asks for permission. Then Golder mounts the drive. Select **Open drive** to see it.
+
+   **Use basic mode** skips this step, but then only files up to 50 MB work.
 
 Golder creates a private channel in your Telegram account. Do not post in it or delete its messages.
 
@@ -147,12 +138,13 @@ To delete the stored files too, delete the Golder channel in Telegram. This cann
 | The login code does not arrive | Look in the Telegram app, not in SMS. Check the country code, wait a little and try again. |
 | Golder does not accept the API keys | The ID is only a number. The Hash is exactly 32 characters. Remove any spaces. |
 | The QR code does not scan | Use **Link Desktop Device** inside Telegram, not the phone's normal camera. |
-| A file fails with "too big for basic mode" (Windows) | Turn on large-file support (step 4 in [Install on Windows](#2a-install-on-windows)), then unmount and mount the drive. |
+| A file fails with "too big for basic mode" (Windows) | Select **Turn on full mode** in Golder. |
+| The drive looks as full as your C: drive (Windows) | It is not full. In basic mode Windows shows the numbers of C: instead. Select **Turn on full mode** in Golder. If you do not see that button, [update Golder](#6-update). |
 | The drive is missing | Open Golder and select **Mount drive**. On Windows, try another letter. |
 | "The folder ~/Golder has files in it" (macOS) | Move those files somewhere else, then mount again. |
 | "rclone is missing" (macOS) | Run `install-mac.sh` again. |
 | Uploads are slow | Speed depends on your upload speed, and Telegram can slow down free accounts after heavy use. Golder retries by itself. |
 | "Python 3.12 is missing" (Windows, source install) | Run `winget install Python.Python.3.12`, open a new PowerShell window and run the installer again. |
-| PowerShell 7 reports "Null character in path" on the drive | This is a Windows bug in basic mode. Use Explorer, or turn on large-file support. |
+| PowerShell 7 reports "Null character in path" on the drive | This is a Windows bug in basic mode. Use Explorer, or select **Turn on full mode** in Golder. |
 
 **Still stuck?** [Open an issue](https://github.com/Gauravtiwari31/golder/issues) with your system version, what you did and the message you saw. Details are in `app.log` inside the `.tgvault` folder. The log can contain your file names, so remove anything private first. Never post your API Hash, login code, passphrase or any other file from that folder.

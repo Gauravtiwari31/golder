@@ -408,6 +408,18 @@ def test_accents_from_a_mac(v):
     run(go())
 
 
+def test_drive_reports_its_own_size(v):
+    async def go():
+        async with serve(v) as (s, base):
+            async with s.put(base + "/f", data=data_of(3000)) as r:
+                assert r.status == 201
+            async with s.request("PROPFIND", base + "/", headers={"Depth": "0"}) as r:
+                root = ET.fromstring(await r.read())
+            used, free = (int(root.findtext(f".//{{DAV:}}quota-{x}-bytes")) for x in ("used", "available"))
+            assert used == 3000 and used + free == 2**50
+    run(go())
+
+
 def test_dav_errors(v):
     async def go():
         async with serve(v) as (s, base):

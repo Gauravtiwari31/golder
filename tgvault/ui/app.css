@@ -98,3 +98,5 @@ dialog::backdrop { background: rgb(10 16 32 / .5); }
 dialog form { flex-direction: row; justify-content: flex-end; gap: 8px; }
 dialog form > button { margin: 0; padding: 8px 16px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .spin { animation-duration: 3s; } }
+#basic p { margin: 4px 0; }
+#basic-buttons { display: flex; gap: 8px; margin: 10px 0 4px; }

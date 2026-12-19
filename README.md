@@ -21,8 +21,6 @@ It works on Windows (as a drive letter, such as `T:`) and on macOS (as a folder,
 - **Works on several computers.** Log in with the same account and passphrase to see the same files.
 - **Needs no server.** Golder talks directly to Telegram. There is no Golder account and no Golder cloud.
 
-On Windows, files over 50 MB and resumed uploads need the free large-file support described below.
-
 ## Quick start
 
 You need a Telegram account and a free API ID and API Hash from [my.telegram.org](https://my.telegram.org). The [setup guide](SETUP.md) shows how to get them.
@@ -31,15 +29,7 @@ You need a Telegram account and a free API ID and API Hash from [my.telegram.org
 
 1. Download **[Golder.exe](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe)** and open it. There is nothing else to install.
 2. If Windows shows "Windows protected your PC", select **More info**, then **Run anyway**. This appears because the file is not code-signed.
-3. For large-file support, run these once in PowerShell, then unmount and mount the drive in Golder:
-
-   ```powershell
-   winget install WinFsp.WinFsp
-   ```
-
-   ```powershell
-   winget install Rclone.Rclone
-   ```
+3. After logging in, select **Set up drive**. Golder installs two free tools, WinFsp and rclone, and Windows asks for your permission once.
 
 **macOS 13 or newer** (Terminal):
 
@@ -75,7 +65,7 @@ private Telegram channel
 
 The channel is an append-only log. A file exists only once its final "commit" record arrives, so a half-finished upload never appears as a file. The local SQLite index is only a cache: if you lose it, Golder rebuilds it from the channel. Renaming a file writes a new record and does not upload the data again.
 
-On Windows without large-file support, Golder uses the WebDAV client built into Windows instead of rclone.
+In basic mode on Windows, Golder uses the WebDAV client built into Windows instead of rclone.
 
 ## Security and privacy
 

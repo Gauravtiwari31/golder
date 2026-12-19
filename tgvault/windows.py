@@ -16,12 +16,12 @@ import sys
 import winreg
 from pathlib import Path
 
-from . import NAME
+from . import NAME, fullmode
 from .mount import MountError, RcloneMount
 from .winsec import die_with_me, free_letters, mapped_to, protect, unprotect
 
 __all__ = ["Mount", "save_key", "load_key", "forget_key", "autostart_on", "set_autostart", "lock_file", "message",
-           "open_folder", "prepare", "start_tray", "start_window", "NFC_NAMES", "keep_local"]
+           "open_folder", "prepare", "start_tray", "start_window", "NFC_NAMES", "keep_local", "install_full_mode"]
 
 NO_WINDOW = subprocess.CREATE_NO_WINDOW
 WEBCLIENT = r"SYSTEM\CurrentControlSet\Services\WebClient\Parameters"
@@ -49,6 +49,16 @@ def find_rclone(home: Path) -> str | None:
 def has_winfsp() -> bool:
     return any((Path(os.environ.get(v, "C:/nope")) / "WinFsp/bin/winfsp-x64.dll").is_file()
                for v in ("ProgramFiles(x86)", "ProgramFiles"))
+
+
+async def install_full_mode(home: Path, show) -> None:
+    """show(text) reports progress. Raises MountError."""
+    if not find_rclone(home):
+        await fullmode.install_rclone(home, show)
+    if not has_winfsp():
+        await fullmode.install_winfsp(show)
+        if not has_winfsp():
+            raise MountError("WinFsp was not installed. Try again and select Yes when Windows asks.")
 
 
 class Mount(RcloneMount):

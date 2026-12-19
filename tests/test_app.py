@@ -36,6 +36,7 @@ def no_real_drive(monkeypatch):
     monkeypatch.setattr(Mount, "stop", stop)
     monkeypatch.setattr(Mount, "alive", property(lambda self: self.mode is not None))
     monkeypatch.setattr(Mount, "file_limit", None)
+    monkeypatch.setattr(Mount, "best_mode", "full")
     if not WINDOWS:                                             # no Keychain prompts; test_mac.py covers it
         monkeypatch.setattr(Mount, "check", staticmethod(lambda place: None))
         monkeypatch.setattr(system, "save_key", lambda home, key: (home / "key").write_bytes(key) and None)
@@ -231,6 +232,92 @@ def test_saved_key_of_another_vault_is_not_used(tmp_path):
             await to_drive(c, new)
         async with running(tmp_path, new) as c:                 # this PC remembers the key of `old`
             assert not (await c.until("passphrase"))["newVault"]
+    run(go())
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_full_mode_button(tmp_path, monkeypatch, fails):
+    starts = []
+    real = Mount.start
+
+    async def start(self, place):
+        starts.append(place)
+        await real(self, place)
+
+    async def install(home, show):
+        show("Downloading rclone: 40%")
+        await asyncio.sleep(0.2)
+        if fails:
+            raise MountError("WinFsp was not installed.")
+    monkeypatch.setattr(Mount, "start", start)
+    monkeypatch.setattr(system, "install_full_mode", install)
+
+    async def go():
+        account = Account()
+        async with running(tmp_path, account) as c:
+            await to_drive(c, account)
+            starts.clear()
+            await c.post("full_mode")
+            await asyncio.sleep(0.05)
+            assert (await c.state())["drive"]["installing"] == "Downloading rclone: 40%"
+            await c.post("full_mode")                           # a second click changes nothing
+            await asyncio.sleep(0.4)
+            s = await c.state()
+            assert s["drive"]["installing"] == "" and s["drive"]["mounted"]
+            assert len(starts) == (0 if fails else 1)
+            assert s["drive"]["error"] == ("WinFsp was not installed." if fails else "")
+    run(go())
+
+
+def test_new_windows_user_is_asked_before_basic_mode(tmp_path, monkeypatch):
+    monkeypatch.setattr(Mount, "best_mode", "basic")
+
+    async def install(home, show):
+        monkeypatch.setattr(Mount, "best_mode", "full")
+
+    async def go():
+        account = Account()
+        async with running(tmp_path, account) as c:
+            d = (await to_drive(c, account))["drive"]
+            assert d["needsSetup"] and not d["mounted"]         # no surprise drive with C:'s size
+            await c.post("mount", place=d["place"])             # "Use basic mode"
+            d = (await c.state())["drive"]
+            assert d["mounted"] and not d["needsSetup"]
+        async with running(tmp_path, account) as c:             # the choice is remembered
+            assert (await c.until("ready"))["drive"]["mounted"]
+        (tmp_path / "app.json").unlink()
+        monkeypatch.setattr(system, "install_full_mode", install)
+        async with running(tmp_path, account) as c:             # "Set up drive"
+            assert (await c.until("ready"))["drive"]["needsSetup"]
+            await c.post("full_mode")
+            await asyncio.sleep(0.1)
+            d = (await c.state())["drive"]
+            assert d["mounted"] and not d["needsSetup"]
+    run(go())
+
+
+def test_damaged_download_is_refused(tmp_path, monkeypatch):
+    from aiohttp import web
+
+    from tgvault import fullmode
+
+    async def go():
+        app = web.Application()
+
+        async def file(_request):
+            return web.Response(body=b"not rclone")
+        app.router.add_get("/x.zip", file)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
+        url = f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}/"
+        for name, message in (("x.zip", "damaged"), ("missing", "Could not download")):
+            monkeypatch.setattr(fullmode, "RCLONE", (url + name, "0" * 64))
+            with pytest.raises(MountError, match=message):
+                await fullmode.install_rclone(tmp_path, lambda text: None)
+        assert not (tmp_path / "bin").exists()
+        await runner.cleanup()
     run(go())
 
 

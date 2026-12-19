@@ -123,7 +123,7 @@
         <button id="unmount" data-do="unmount">Unmount drive</button>
       </div>
     </div>
-    <p id="basic" class="note" hidden>Basic mode: files over 50 MB do not work on this drive. For files of any size, install WinFsp and rclone once (see the setup guide), then unmount and mount again.</p>
+    <div id="basic" class="note" hidden><b id="basic-title"></b><p id="basic-text"></p><div id="basic-buttons"><button class="primary" id="full" data-do="full_mode"></button><button id="use-basic">Use basic mode</button></div></div>
 
     <h2>Uploads</h2>
     <ul id="transfers"></ul>

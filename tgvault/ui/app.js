@@ -103,9 +103,17 @@ function renderDrive(s) {
     $("place").replaceChildren(...Object.entries(d.places).map(([p, label]) => new Option(label, p, false, p === d.place)));
   }
   $("open").hidden = $("unmount").hidden = !d.mounted;
-  $("mount").hidden = d.mounted;
+  $("mount").hidden = d.mounted || d.needsSetup || !!d.installing;
   $("mount").disabled = d.mounting;
-  $("basic").hidden = d.mode !== "basic";
+  $("basic").hidden = d.mode !== "basic" && !d.installing;
+  text($("basic-title"), d.needsSetup || d.installing ? "Set up your drive" : "Basic mode: files up to 50 MB only");
+  const tools = "two free tools, WinFsp and rclone (about 35 MB). Windows asks for your permission once.";
+  text($("basic-text"), d.installing || (d.needsSetup
+    ? `Golder needs ${tools} Basic mode works without them, but only for files up to 50 MB.`
+    : `Windows shows the size of your C: drive here, not Golder's. Full mode fixes this and handles files of any size. It needs ${tools}`));
+  text($("full"), d.needsSetup ? "Set up drive" : "Turn on full mode");
+  $("basic-buttons").hidden = !!d.installing;
+  $("use-basic").hidden = !d.needsSetup;
 
   const sending = s.transfers.filter(t => t.state === "uploading").length, queued = s.waiting - sending;
   $("waiting").hidden = queued <= 0;
@@ -172,6 +180,7 @@ for (const b of document.querySelectorAll("[data-do]")) {
 $("tab-qr").addEventListener("click", () => { if (tab !== "qr") { tab = "qr"; post("qr"); } });
 $("tab-phone").addEventListener("click", () => { tab = "phone"; render(state); $("phone").focus(); });
 $("mount").addEventListener("click", () => post("mount", { place: $("place").value }));
+$("use-basic").addEventListener("click", e => whileDisabled(e.target, () => post("mount", { place: $("place").value })));
 $("autostart").addEventListener("change", e => post("autostart", { on: e.target.checked }));
 $("logout").addEventListener("click", async () => {
   if (await ask("Log out of Telegram on this computer? The drive closes. Your files stay in your account.", "Log out")) post("logout");

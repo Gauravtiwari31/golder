@@ -56,6 +56,8 @@ class App:
         self.syncing = False
         self.mounting = False
         self.mount_error = ""
+        self.installing = ""
+        self.install_task: asyncio.Task | None = None
         self.problems: list[str] = []
         self.cfg: Config | None = None
         self.tg = None
@@ -145,6 +147,7 @@ class App:
                   "transfers": [{"path": t.path, "size": t.size, "done": t.done, "state": t.state,
                                  "error": t.error} for t in reversed(self.vault.transfers) if t.size != 0],
                   "drive": {"mounted": m.alive, "mounting": self.mounting, "error": self.mount_error,
+                            "installing": self.installing, "needsSetup": self.needs_setup,
                             "mode": m.mode or m.best_mode, "place": place, "label": m.label(place),
                             "places": {p: m.label(p) for p in sorted({*m.places(), place})}},
                   "autostart": system.autostart_on()}
@@ -231,7 +234,7 @@ class App:
         self.vault = DriveVault(self.store, self.index, key, self.cfg.chunk_size, self.cfg.workers)
         self.vault.keep_local = system.keep_local
         self.stage = "ready"
-        self.start_sync(mount=self.settings.get("automount", True))
+        self.start_sync(mount=self.settings.get("automount", True) and not self.needs_setup)
 
     def start_sync(self, mount: bool = False) -> None:
         self.syncing = True
@@ -356,6 +359,12 @@ class App:
         """Where the drive goes: a letter on Windows, a folder on a Mac."""
         return self.settings.get("place") or self.settings.get("letter") or self.mount.default_place()
 
+    @property
+    def needs_setup(self) -> bool:
+        """Windows without WinFsp and rclone. Offer full mode before falling back: in basic mode files over
+        50 MB fail and Windows shows C:'s size on the drive."""
+        return not self.mount.alive and self.mount.best_mode == "basic" and not self.settings.get("basic")
+
     def save_settings(self, **changes) -> None:
         self.settings |= changes
         (self.home / "app.json").write_text(json.dumps(self.settings))
@@ -372,11 +381,44 @@ class App:
         self.need("ready")
         self.mount.check(place)
         self.save_settings(place=place, automount=True)
+        if self.mount.best_mode == "basic":
+            self.save_settings(basic=True)          # the user chose it
         try:
             await self.do_mount()
         except MountError as e:
             self.mount_error = str(e)
             raise
+
+    async def on_full_mode(self) -> None:
+        self.need("ready")
+        if self.installing:
+            return
+        if self.vault.busy:
+            raise Refused("Files are still uploading. Try again when they are done.")
+
+        def show(text: str) -> None:
+            self.installing = text
+
+        async def go():
+            try:
+                await system.install_full_mode(self.home, show)
+                async with self.lock:
+                    if self.stage == "ready" and self.mount.mode != "full":
+                        if self.vault.busy:
+                            self.notice = "Full mode is ready. When uploads are done, unmount and mount the drive."
+                        else:
+                            self.save_settings(automount=True)
+                            await self.do_mount()
+            except MountError as e:
+                self.mount_error = str(e)
+            except Exception as e:
+                log.exception("full mode")
+                self.mount_error = f"Full mode could not be turned on ({type(e).__name__}). Details are in app.log."
+            finally:
+                self.installing = ""
+        self.mount_error = ""
+        show("Starting")
+        self.install_task = asyncio.create_task(go())
 
     async def on_unmount(self) -> None:
         self.need("ready")
@@ -434,8 +476,9 @@ class App:
         self.vault = None
 
     async def shutdown(self) -> None:
-        if self.task:
-            self.task.cancel()
+        for task in (self.task, self.install_task):
+            if task:
+                task.cancel()
         await self.close_vault()
         if self.index:
             self.index.close()
