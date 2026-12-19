@@ -1,0 +1,69 @@
+plugins {
+    id "com.android.application"
+    id "com.chaquo.python"
+}
+
+// The same engine as on the computer, plus the pretend Telegram account in the test build only.
+def engine = layout.buildDirectory.dir("engine").get().asFile
+ant.sync(todir: "$engine/main/tgvault") {
+    fileset(dir: file("../../tgvault"), excludes: "**/__pycache__/**,windows.py,winsec.py,mac.py,keeper.py,shell.py,cli.py,fullmode.py,__main__.py,ui/icon.ico")
+}
+ant.sync(todir: "$engine/debug") { fileset(dir: file("../../tests"), includes: "fakes.py,fake_app.py") }
+
+// The signing key lives outside the repository. Without it only the test build can be made.
+def keyFile = file(System.getenv("GOLDER_SIGNING") ?: "../../../android-signing/signing.properties")
+def signing = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { signing.load(it) }
+
+android {
+    namespace "app.golder"
+    compileSdk 36
+    defaultConfig {
+        applicationId "app.golder"
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0"
+        // gradle -Pemulator builds for the emulator too
+        ndk { abiFilters(*(project.hasProperty("emulator") ? ["arm64-v8a", "x86_64"] : ["arm64-v8a"])) }
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile new File(keyFile.parentFile, "golder.jks")
+            storePassword signing.password
+            keyAlias "golder"
+            keyPassword signing.password
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix ".test" }
+        release {
+            if (keyFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+}
+
+chaquopy {
+    defaultConfig {
+        version "3.12"
+        buildPython System.getenv("GOLDER_PYTHON") ?: "../../.venv/Scripts/python.exe"
+        pip {
+            install "wheels/pyaes-1.6.1-py3-none-any.whl"      // published as source only
+            install "telethon==1.46.0"
+            install "cryptography==42.0.8"
+            install "aiohttp==3.10.10"
+            install "TgCrypto==1.2.5"
+            install "segno==1.6.6"
+        }
+    }
+    sourceSets {
+        main { srcDir "$engine/main" }
+        debug { srcDir "$engine/debug" }
+    }
+}
+
+dependencies {
+    implementation "androidx.activity:activity:1.10.1"
+    implementation "androidx.core:core:1.16.0"
+}

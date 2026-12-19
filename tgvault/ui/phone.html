@@ -1,0 +1,55 @@
+
+<div id="files" data-stage="ready" hidden>
+  <div class="bar">
+    <button id="up" class="icon" aria-label="Back to the folder above">&#8592;</button>
+    <h1 id="folder"></h1>
+    <button id="menu-open" class="icon" aria-label="More">&#8942;</button>
+  </div>
+  <input id="search" type="search" placeholder="Search all files" autocomplete="off" aria-label="Search all files">
+  <p id="status" role="status"></p>
+  <div id="jobs-box" hidden>
+    <div class="jobs-top"><b id="jobs-title"></b><button id="jobs-clear" class="plain">Clear</button></div>
+    <ul id="jobs"></ul>
+  </div>
+  <ul id="list"></ul>
+  <div id="nothing" hidden></div>
+  <div class="bottom"><button id="new-folder">New folder</button><button id="upload" class="primary">Upload files</button></div>
+</div>
+
+<dialog id="sheet" class="sheet">
+  <b id="sheet-name"></b><p id="sheet-info"></p>
+  <form method="dialog">
+    <button value="open" id="do-open">Open</button>
+    <button value="down">Save to phone</button>
+    <button value="share" id="do-share">Share</button>
+    <button value="rename">Rename</button>
+    <button value="remove" class="danger">Delete</button>
+    <button value="">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="menu" class="sheet">
+  <b>Golder</b><p id="menu-info"></p>
+  <form method="dialog">
+    <button value="refresh">Refresh file list</button>
+    <button value="limit" id="limit-now"></button>
+    <button value="cleanup">Clean up leftover data</button>
+    <button value="logout" class="danger">Log out</button>
+    <button value="">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="limit" class="sheet">
+  <b>Daily upload limit</b><p>A slower pace is easier on your Telegram account. Telegram does not publish a safe amount. Files over the limit wait and continue the next day, when Golder is open.</p>
+  <form method="dialog">
+    <button value="10">10 GB</button><button value="20">20 GB</button><button value="50">50 GB</button><button value="0">No limit</button><button value="">Cancel</button>
+  </form>
+</dialog>
+
+<dialog id="name-ask">
+  <form method="dialog">
+    <label for="name-input" id="name-label"></label>
+    <input id="name-input" autocomplete="off">
+    <div class="pair"><button value="" type="button" id="name-no">Cancel</button><button value="ok" class="primary">Save</button></div>
+  </form>
+</dialog>

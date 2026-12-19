@@ -27,11 +27,10 @@ from .index import Index
 from .mount import MountError
 from .session import BadKeys, LoginError, NeedPassword, TelegramSession
 from .system import Mount
-from .vault import header_record, read_header
+from .vault import VaultError, header_record, read_header
 
 log = logging.getLogger("tgvault")
 UI = Path(__file__).parent / "ui"
-APP_CHUNK_MIB = 32      # smaller than the CLI default: opening a file fetches whole chunks
 SECURE = {"Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; "
                                      "img-src 'self' data:; connect-src 'self'; form-action 'none'; "
                                      "frame-ancestors 'none'; base-uri 'none'",
@@ -43,6 +42,10 @@ class Refused(Exception):
 
 
 class App:
+    UI_FILES = r"|app\.css|app\.js|icon\.png"
+    chunk_mib = 32      # smaller than the CLI default: opening a file fetches whole chunks
+    workers = 3
+
     def __init__(self, home: Path, session_class=TelegramSession):
         self.home, self.session_class = home, session_class
         self.ui_token, self.dav_token = secrets.token_urlsafe(24), secrets.token_urlsafe(24)
@@ -94,7 +97,7 @@ class App:
         app = web.Application(middlewares=[local_only])
         ui = f"/ui/{self.ui_token}"
         app.router.add_get(ui + "/api/state", self.get_state)
-        app.router.add_get(ui + "/{file:|app\\.css|app\\.js|icon\\.png}", self.get_file)
+        app.router.add_get(ui + "/{file:" + self.UI_FILES + "}", self.get_file)
         app.router.add_post(ui + "/api/{action}", self.action)
         app.router.add_route("*", "/{tail:.*}", dav.handle)
         self.runner = web.AppRunner(app, access_log=None)       # the log would contain the tokens
@@ -125,7 +128,7 @@ class App:
             async with self.lock:
                 self.error = ""
                 result = await handler(**body)
-        except (Refused, LoginError, MountError, WrongPassphrase) as e:
+        except (Refused, LoginError, MountError, VaultError, WrongPassphrase) as e:
             self.error = str(e)
             result = {"error": str(e)}
         except Exception as e:
@@ -264,7 +267,7 @@ class App:
             raise Refused("API Hash is 32 letters and numbers. Copy the whole string.")
         old = self.cfg
         lines = {"api_id": int(api_id), "api_hash": api_hash, "vault_name": old.vault_name if old else NAME,
-                 "chunk_mib": old.chunk_mib if old else APP_CHUNK_MIB, "workers": old.workers if old else 3,
+                 "chunk_mib": old.chunk_mib if old else self.chunk_mib, "workers": old.workers if old else self.workers,
                  "gc_grace_hours": old.gc_grace_hours if old else 24}
         (self.home / "config.toml").write_text(
             "".join(f"{k} = {json.dumps(v)}\n" for k, v in lines.items()), encoding="utf-8")

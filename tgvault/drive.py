@@ -79,6 +79,7 @@ class DriveVault(Vault):
         self.blanks: dict[str, float] = {}          # path -> mtime, see touch()
         self.local: dict[str, tuple[bytes, float]] = {}     # path -> (content, mtime), never uploaded
         self.keep_local = lambda path: False
+        self.cache_chunks = CACHE_CHUNKS
         self._timers: dict[str, asyncio.TimerHandle] = {}
         self._tasks: set[asyncio.Task] = set()
 
@@ -323,7 +324,7 @@ class DriveVault(Vault):
                     if self.cache.get(key) is t:
                         del self.cache[key]
             task.add_done_callback(finished)
-            while len(self.cache) > CACHE_CHUNKS:
+            while len(self.cache) > self.cache_chunks:
                 self.cache.popitem(last=False)
         self.cache.move_to_end(key)
         return self.cache[key]

@@ -55,7 +55,7 @@ function render(s) {
   if (changed) {
     document.querySelectorAll("main form").forEach(f => f.reset());     // secrets do not stay in the page
     if (s.stage === "setup" && s.apiId) $("api_id").value = s.apiId;
-    if (s.stage === "login") tab = "qr";
+    if (s.stage === "login") tab = s.phone ? "phone" : "qr";
   }
   if (s.stage === "login") renderLogin(s);
   if (s.stage === "passphrase") renderPassphrase(s);

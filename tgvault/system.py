@@ -11,5 +11,7 @@ import sys
 
 if sys.platform == "win32":
     from .windows import *  # noqa: F401,F403
+elif hasattr(sys, "getandroidapilevel"):
+    from .android import *  # noqa: F401,F403
 else:
     from .mac import *      # noqa: F401,F403

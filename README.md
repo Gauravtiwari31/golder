@@ -113,6 +113,8 @@ To build `Golder.exe` yourself, run `build-exe.ps1`. The macOS checks can be sta
 
 The Python package and data folder are called `tgvault`, the project's first name. They keep that name so existing vaults still open.
 
+The Android app is in `android/` and runs the same engine, with `phone.py` in place of the drive. Build it with `gradle assembleRelease` (Gradle 9.9, JDK 25, Android SDK 36).
+
 ## Built with
 
 [Telethon](https://docs.telethon.dev), [rclone](https://rclone.org), [WinFsp](https://winfsp.dev), [cryptography](https://cryptography.io), [aiohttp](https://docs.aiohttp.org) and [pywebview](https://pywebview.flowrl.com).

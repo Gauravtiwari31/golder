@@ -1,7 +1,7 @@
 # Golder setup guide
 
 1. [Get your Telegram API ID and API Hash](#1-get-your-telegram-api-id-and-api-hash)
-2. Install Golder on [Windows](#2a-install-on-windows) or [macOS](#2b-install-on-macos)
+2. Install Golder on [Windows](#2a-install-on-windows), [macOS](#2b-install-on-macos) or [Android](#2c-install-on-android)
 3. [Log in and create your vault](#3-log-in-and-create-your-vault)
 4. [Use the drive](#4-use-the-drive)
 5. [Add another computer](#5-add-another-computer)
@@ -71,6 +71,21 @@ You need macOS 13 or newer. No admin password is needed. The macOS version is ne
 3. Wait a few minutes. The installer downloads Python, rclone and the packages into `~/.tgvault`, creates **Golder** in the Applications folder inside your home folder, and opens it.
 
 You can delete the `golder-main` folder afterwards. Large files work without any extra step.
+
+## 2c. Install on Android
+
+You need Android 10 or newer on a 64-bit phone. The Android version is new, so test it with a small file first.
+
+1. Copy `Golder.apk` to the phone and open it.
+2. Allow your browser or file manager to install apps when Android asks. The app does not come from the Play Store, so Android also shows a warning.
+3. Open Golder and continue with step 3 below. To see the files from your computer, use the same API ID, API Hash, Telegram account and passphrase.
+
+The phone shows your files in the app, not as a drive. Tap a file to open, save, share, rename or delete it. To upload, select **Upload files**, or use **Share** in your gallery and choose **Golder**.
+
+- Saved files go to `Download/Golder`.
+- Golder does not delete anything from your phone. To free up space, wait until the upload says **Uploaded**, open the file once from Golder, and then delete the original yourself.
+- Deleting a file in Golder deletes it on all your devices.
+- Uploads pause after 20 GB in 24 hours. You can change this under **⋮**, **Daily upload limit**.
 
 ## 3. Log in and create your vault
 
@@ -179,7 +194,7 @@ Only after the upload is finished. Your computer can say the copy is done while 
 No. Windows needs a number to show, so Golder shows 1 PB. Telegram does not publish a total limit, and it can slow down or limit heavy use.
 
 **Can I open my files on my phone?**
-Not yet. Golder runs on Windows and macOS. In the Telegram app you only see encrypted pieces, which cannot be opened. Do not delete them.
+Use the Golder app for Android. There is no iPhone version. In the Telegram app you only see encrypted pieces, which cannot be opened. Do not delete them.
 
 **Can other people or Telegram see my files?**
 Not their contents or names. These are encrypted on your computer. Telegram can see the size and number of the pieces and when you upload them.

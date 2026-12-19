@@ -16,3 +16,10 @@ app.url
 app.json
 *.log
 .env
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.jks
+signing.properties
+*.apk
