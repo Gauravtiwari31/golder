@@ -23,3 +23,4 @@ android/local.properties
 *.jks
 signing.properties
 *.apk
+android/app/.engine/

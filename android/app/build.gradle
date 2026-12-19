@@ -4,7 +4,8 @@ plugins {
 }
 
 // The same engine as on the computer, plus the pretend Telegram account in the test build only.
-def engine = layout.buildDirectory.dir("engine").get().asFile
+// Not inside build/: these copies are made before tasks run, so `gradle clean` would delete them again.
+def engine = file(".engine")
 ant.sync(todir: "$engine/main/tgvault") {
     fileset(dir: file("../../tgvault"), excludes: "**/__pycache__/**,windows.py,winsec.py,mac.py,keeper.py,shell.py,cli.py,fullmode.py,__main__.py,ui/icon.ico")
 }
@@ -22,8 +23,8 @@ android {
         applicationId "app.golder"
         minSdk 29
         targetSdk 35
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 2
+        versionName "0.1.1"
         // gradle -Pemulator builds for the emulator too
         ndk { abiFilters(*(project.hasProperty("emulator") ? ["arm64-v8a", "x86_64"] : ["arm64-v8a"])) }
     }
