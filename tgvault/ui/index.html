@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golder</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <img src="icon.png" alt="" width="28" height="28">
+  <strong>Golder</strong>
+  <span id="account"></span>
+</header>
+
+<main>
+  <ol id="steps" aria-label="Setup steps">
+    <li>API keys</li>
+    <li>Log in</li>
+    <li>Passphrase</li>
+    <li>Drive</li>
+  </ol>
+
+  <p id="notice" class="note" role="status" hidden></p>
+  <p id="error" class="note bad" role="alert" hidden></p>
+
+  <section data-stage="setup" hidden>
+    <h1>Connect your Telegram account</h1>
+    <p class="lead">Enter the API ID and API Hash from my.telegram.org. They are free and stay on this computer.</p>
+    <form data-action="keys">
+      <label for="api_id">API ID</label>
+      <input id="api_id" name="api_id" inputmode="numeric" autocomplete="off" placeholder="1234567" required>
+      <label for="api_hash">API Hash</label>
+      <input id="api_hash" name="api_hash" type="password" autocomplete="off" required>
+      <button class="primary">Save and continue</button>
+    </form>
+    <details>
+      <summary>Where do I find these?</summary>
+      <ol class="how">
+        <li>Open <a href="https://my.telegram.org" target="_blank" rel="noreferrer">my.telegram.org</a> and enter your phone number with the country code.</li>
+        <li>The login code arrives inside the Telegram app, not by SMS.</li>
+        <li>Choose <b>API development tools</b>.</li>
+        <li>Fill in the form. Title: any name without the word Telegram. Short name: 5 to 32 letters and numbers. Platform: Desktop.</li>
+        <li>Copy <b>App api_id</b> and <b>App api_hash</b> here.</li>
+      </ol>
+      <p>Never share the API Hash or a login code, not even with someone who says they are Telegram support.</p>
+    </details>
+  </section>
+
+  <section data-stage="connecting" hidden>
+    <div class="wait"><span class="spin"></span><p>Connecting to Telegram</p></div>
+    <button class="link" data-do="edit_keys">Change API keys</button>
+  </section>
+
+  <section data-stage="login" hidden>
+    <h1>Log in to Telegram</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-qr" aria-controls="pane-qr">QR code</button>
+      <button role="tab" id="tab-phone" aria-controls="pane-phone">Phone number</button>
+    </div>
+    <div id="pane-qr" role="tabpanel" aria-labelledby="tab-qr">
+      <div class="qr"><span class="spin"></span><img id="qr" alt="Login QR code" hidden></div>
+      <p class="lead">On your phone, open Telegram, then <b>Settings</b>, <b>Devices</b>, <b>Link Desktop Device</b>, and point the camera here.</p>
+    </div>
+    <div id="pane-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
+      <form data-action="phone">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="off" placeholder="+91 98765 43210" required>
+        <button class="primary" id="send-code">Send code</button>
+      </form>
+      <form data-action="code" id="code-form" hidden>
+        <label for="code">Login code</label>
+        <input id="code" name="code" inputmode="numeric" autocomplete="off" required>
+        <p class="hint">The code is in the Telegram app, in the chat named Telegram.</p>
+        <button class="primary">Log in</button>
+      </form>
+    </div>
+    <button class="link" data-do="edit_keys">Change API keys</button>
+  </section>
+
+  <section data-stage="password" hidden>
+    <h1>Two-step verification</h1>
+    <p class="lead">Your account has an extra password. Enter it to finish logging in.</p>
+    <form data-action="password">
+      <label for="password">Two-step password</label>
+      <input id="password" name="password" type="password" autocomplete="off" required>
+      <button class="primary">Continue</button>
+    </form>
+    <button class="link" data-do="qr">Start the login again</button>
+  </section>
+
+  <section data-stage="opening" hidden>
+    <div class="wait"><span class="spin"></span><p>Opening your vault</p></div>
+  </section>
+
+  <section data-stage="passphrase" hidden>
+    <h1 id="pp-title"></h1>
+    <p class="lead" id="pp-text"></p>
+    <form data-action="passphrase">
+      <label for="passphrase">Vault passphrase</label>
+      <input id="passphrase" name="passphrase" type="password" autocomplete="off" required>
+      <div id="pp-repeat">
+        <label for="repeat">Repeat the passphrase</label>
+        <input id="repeat" name="repeat" type="password" autocomplete="off">
+      </div>
+      <label class="check"><input type="checkbox" name="remember" checked> Remember on this computer</label>
+      <button class="primary" id="pp-button"></button>
+    </form>
+    <button class="link" data-do="logout">Log out</button>
+  </section>
+
+  <section data-stage="ready" hidden>
+    <div class="drive" id="drive">
+      <div class="letter"><label for="place" class="sr">Drive letter</label><select id="place"></select><b id="place-now"></b><img id="place-icon" src="icon.png" alt="" width="60" height="60" hidden></div>
+      <div>
+        <h1 id="drive-title"></h1>
+        <p id="drive-sub"></p>
+      </div>
+      <div class="drive-buttons">
+        <button class="primary" id="open" data-do="open">Open drive</button>
+        <button class="primary" id="mount">Mount drive</button>
+        <button id="unmount" data-do="unmount">Unmount drive</button>
+      </div>
+    </div>
+    <p id="basic" class="note" hidden>Basic mode: files over 50 MB do not work on this drive. For files of any size, install WinFsp and rclone once (see the setup guide), then unmount and mount again.</p>
+
+    <h2>Uploads</h2>
+    <ul id="transfers"></ul>
+    <p id="waiting" class="empty" hidden></p>
+    <p id="no-transfers" class="empty">Copy a file to the drive and it shows up here.</p>
+
+    <h2>Settings</h2>
+    <label class="row"><span>Start at login</span><input type="checkbox" id="autostart" class="switch"></label>
+    <div class="row"><span>File list<small>Load changes made on another computer</small></span><button data-do="refresh" id="refresh">Refresh</button></div>
+    <div class="row"><span>Leftover data<small>Parts of uploads that never finished</small></span><button id="cleanup">Check</button></div>
+    <p id="problems" class="note bad" hidden></p>
+    <div class="ends"><button class="link" id="logout">Log out</button><button class="link" id="quit">Quit Golder</button></div>
+  </section>
+</main>
+
+<dialog id="ask">
+  <p id="ask-text"></p>
+  <form method="dialog"><button value="no" id="ask-no">Cancel</button><button value="yes" class="primary" id="ask-yes"></button></form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

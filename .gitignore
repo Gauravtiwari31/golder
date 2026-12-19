@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# secrets: these normally live in ~/.tgvault, never in the repo
+*.session
+*.session-journal
+*.db
+config.toml
+build/
+dist/
+# more from ~/.tgvault
+key.dpapi
+rclone.conf
+app.url
+app.json
+*.log
+.env

@@ -1,0 +1,64 @@
+# Runs Golder on real Macs: the installer, all tests, a real mounted drive and the app's window.
+# Telegram itself is always the pretend account from tests/fake_app.py, so no secrets are needed.
+name: mac
+on: workflow_dispatch      # started by hand from the Actions tab
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: "tests:."
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer
+        run: |
+          sw_vers; uname -m
+          bash install-mac.sh --no-start
+          bash install-mac.sh --no-start
+          ~/.tgvault/bin/uv pip install --python ~/.tgvault/env/bin/python pytest pytest-xdist
+          echo "$HOME/.tgvault/env/bin" >> "$GITHUB_PATH"
+      - name: Tests
+        run: python -m pytest -q -n 3
+      - name: Real drive
+        run: python tests/check_mount.py
+      - name: Cold cache
+        if: always()
+        run: python tests/check_full_mode.py cold
+      - name: Quit during an upload
+        if: always()
+        run: python tests/check_full_mode.py resume
+      - name: Telegram outage
+        if: always()
+        run: python tests/check_full_mode.py outage
+      - name: App killed
+        if: always()
+        run: python tests/check_full_mode.py crash
+      - name: Finder files
+        if: always()
+        run: python tests/check_full_mode.py finder
+      - name: Window, menu bar, quit
+        if: always()
+        run: mkdir -p shots && python tests/check_mac_app.py shots
+      - name: The installed app
+        if: always()
+        run: |
+          open ~/Applications/Golder.app
+          for i in $(seq 60); do [ -s ~/.tgvault/app.url ] && break; sleep 1; done
+          curl -fsS "$(cat ~/.tgvault/app.url)api/state"; echo
+          sleep 4; screencapture -x shots/3-installed.png
+          open ~/Applications/Golder.app; sleep 2
+          test "$(pgrep -f 'tgvault[.]shell' | wc -l)" -eq 1
+          curl -fsS -H 'Content-Type: application/json' -d '{}' "$(cat ~/.tgvault/app.url)api/quit_app"
+          for i in $(seq 30); do pgrep -f 'tgvault[.]shell' >/dev/null || exit 0; sleep 1; done
+          echo "did not quit"; cat ~/.tgvault/app.log; exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots-${{ matrix.os }}
+          path: shots

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tgvault"
+version = "0.1.0"
+description = "Encrypted, resumable file storage on your own Telegram account"
+requires-python = ">=3.11"
+dependencies = [
+  "telethon==1.46.0",
+  "cryptography==51.0.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "cryptography==48.0.0; sys_platform == 'darwin' and platform_machine == 'x86_64'",   # last one for Intel Macs
+]
+
+[project.optional-dependencies]
+fast = [                   # native MTProto crypto: much less CPU on big transfers
+  "cryptg==0.6.1; sys_platform != 'darwin' or platform_machine != 'x86_64'",
+  "cryptg==0.4; sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
+app = ["aiohttp==3.14.5", "pywebview==6.2.1", "pystray==0.19.5; sys_platform == 'win32'", "pillow==13.0.0", "segno==1.6.6"]   # the drive app
+dev = ["pytest", "pytest-xdist"]
+
+[project.scripts]
+golder = "tgvault.cli:main"
+tgvault = "tgvault.cli:main"
+
+[project.gui-scripts]
+golder-app = "tgvault.shell:main"
+
+[tool.setuptools]
+packages = ["tgvault"]
+
+[tool.setuptools.package-data]
+tgvault = ["ui/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
