@@ -3,10 +3,10 @@
 let folder = "/", listed = null, chosen = null, searching = "", items = [];
 
 renderDrive = function (s) {
+  const used = `${s.files.toLocaleString("en")} ${s.files === 1 ? "file" : "files"}, ${size(s.bytes)} stored in Telegram`;
   text($("status"), !s.online ? "Offline. Reconnecting to Telegram."
-    : s.syncing && !s.files ? "Loading your files" : s.syncing ? "Checking for changes" : "");
-  $("status").hidden = !$("status").textContent;
-  text($("menu-info"), `${s.files.toLocaleString("en")} ${s.files === 1 ? "file" : "files"}, ${size(s.bytes)}`);
+    : s.syncing && !s.files ? "Loading your files" : s.syncing ? used + ". Checking for changes" : used);
+  text($("menu-info"), used);
   text($("limit-now"), `Daily upload limit: ${s.limit ? s.limit + " GB" : "none"}`);
   renderJobs(s.jobs);
   if (s.pausedUntil && s.jobs.some(j => j.kind === "up" && j.state === "waiting")) {

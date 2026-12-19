@@ -76,7 +76,7 @@ You can delete the `golder-main` folder afterwards. Large files work without any
 
 You need Android 10 or newer on a 64-bit phone. The Android version is new, so test it with a small file first.
 
-1. Copy `Golder.apk` to the phone and open it.
+1. On your phone, download **[Golder.apk](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk)** and open it.
 2. Allow your browser or file manager to install apps when Android asks. The app does not come from the Play Store, so Android also shows a warning.
 3. Open Golder and continue with step 3 below. To see the files from your computer, use the same API ID, API Hash, Telegram account and passphrase.
 
@@ -130,6 +130,8 @@ Wait for uploads to finish and quit Golder first.
 **Windows:** download the new [Golder.exe](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe) and replace the old file. If you installed from source, run `git pull` in the `golder` folder, then run `install.ps1` again.
 
 **macOS:** repeat the steps in [Install on macOS](#2b-install-on-macos).
+
+**Android:** download the new [Golder.apk](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk) and install it over the old one.
 
 Your login, settings and files stay as they are.
 

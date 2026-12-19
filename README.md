@@ -2,15 +2,15 @@
 
 Golder turns your own Telegram account into a drive on your computer. Copy a file to the drive, and Golder encrypts it on your machine and stores it in a private Telegram channel that only you can see.
 
-It works on Windows (as a drive letter, such as `T:`) and on macOS (as a folder, `~/Golder`).
+It works on Windows (as a drive letter, such as `T:`), on macOS (as a folder, `~/Golder`) and on Android (as an app). All of them can open the same files.
 
-**[Download for Windows (Golder.exe)](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe)** · **[Install on macOS](SETUP.md#2b-install-on-macos)** · **[Setup guide](SETUP.md)**
+**[Download for Windows (Golder.exe)](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe)** · **[Download for Android (Golder.apk)](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk)** · **[Install on macOS](SETUP.md#2b-install-on-macos)** · **[Setup guide](SETUP.md)**
 
-<img src="docs/app.jpg" alt="The Golder window showing a mounted drive, one upload in progress and the settings" width="360">
+<img src="docs/app.jpg" alt="The Golder window showing a mounted drive, one upload in progress and the settings" width="330"> <img src="docs/android.jpg" alt="The Golder Android app showing a folder and two files" width="250">
 
-*The app with demo data, macOS layout.*
+*The apps with demo data: macOS layout and Android.*
 
-> **Project status:** early version. Windows has been used with a real Telegram account. The macOS version is new and has not been confirmed on a real Mac yet. If something breaks, please [open an issue](https://github.com/Gauravtiwari31/golder/issues).
+> **Project status:** early version. Windows and Android have been used with a real Telegram account. The macOS version is new and has not been confirmed on a real Mac yet. If something breaks, please [open an issue](https://github.com/Gauravtiwari31/golder/issues).
 
 ## What it does
 
@@ -38,6 +38,11 @@ curl -L https://github.com/Gauravtiwari31/golder/archive/refs/heads/main.tar.gz 
 cd golder-main
 bash install-mac.sh
 ```
+
+**Android 10 or newer** (64-bit phone)
+
+1. Download **[Golder.apk](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk)** on your phone and open it.
+2. Allow the installation when Android asks. The app is not from the Play Store, so Android shows a warning.
 
 ## Before you rely on it
 
