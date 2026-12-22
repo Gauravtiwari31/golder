@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your API Hash, login code, passphrase or any file from the `.tgvault` folder.**
+        Security problems go to [Report a vulnerability](https://github.com/Gauravtiwari31/golder/security/advisories/new) instead.
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, macOS, Android]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Golder version and system version
+      placeholder: Golder 0.2.0 on Windows 11
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Drive mode (Windows only)
+      options: [Full mode, Basic mode, Not sure]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The last lines of `app.log` from the `.tgvault` folder in your home folder. It can contain file names, so remove anything private.
+      render: text

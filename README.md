@@ -97,6 +97,10 @@ Quit the app first, because only one program can use the Telegram session at a t
 
 On a Mac, use `~/.tgvault/env/bin/golder` instead.
 
+## Contributing
+
+Bug reports, Mac testing and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
 ## Development
 
 ```powershell
