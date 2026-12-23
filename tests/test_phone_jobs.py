@@ -195,7 +195,7 @@ def test_never_replaces_a_file_that_got_the_name_meanwhile(tmp_path):
         account = Account()
         async with phone(tmp_path, account) as (c, _):
             await to_drive(c, account)
-            account.store.mib_per_second = 0.1
+            account.store.mib_per_second = 0.02         # 1.5 seconds, so that it is still running below
             c.app.picked(["a/photo.jpg"], "/", True)
             await until(lambda: c.app.jobs[0].state == "running" and c.app.jobs[0].target)
             rest = [b"from the computer"]
@@ -203,6 +203,8 @@ def test_never_replaces_a_file_that_got_the_name_meanwhile(tmp_path):
             async def read(_n):
                 return rest.pop() if rest else b""
             await c.app.vault.write("/photo.jpg", read)                         # as if a refresh had found it
+            assert c.app.jobs[0].state == "running"
+            account.store.mib_per_second = 100
             await settled(c)
             assert await names(c) == ["photo (1).jpg", "photo.jpg"]
             sizes = {e["name"]: e["size"] for e in (await c.post("list", path="/"))["items"]}

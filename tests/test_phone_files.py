@@ -12,6 +12,7 @@ from fake_app import Account
 from test_app import to_drive
 from test_phone import names, on_android, open_demo, phone  # noqa: F401 (on_android is a fixture)
 
+from tgvault import phone_files
 from tgvault.drive import Transfer
 from tgvault.phone_files import KIND_OF, kind_of
 
@@ -211,7 +212,8 @@ async def work_done(c):
 
 
 @pytest.mark.parametrize("broken", ["stopped", "offline"])
-def test_a_folder_move_that_breaks_off_loses_nothing(tmp_path, broken):
+def test_a_folder_move_that_breaks_off_loses_nothing(tmp_path, monkeypatch, broken):
+    monkeypatch.setattr(phone_files, "QUICK", 30)       # a slow computer must not turn the answer into background work
     async def go():
         account = Account()
         async with phone(tmp_path, account) as (c, _):
@@ -278,11 +280,11 @@ def test_the_app_can_be_used_during_a_long_merge(tmp_path):
         async with phone(tmp_path, account) as (c, _):
             await fill(c, account)
             await c.post("mkdir", path="/B", name="A")
-            put_text = account.store.put_text
+            put_text, pause = account.store.put_text, 0.3          # 12 seconds for the whole merge
 
             async def slow(text):
                 message = await put_text(text)
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(pause)
                 return message
             account.store.put_text = slow
             assert (await c.post("move", items=[{"path": "/A"}], to="/B", clash="merge"))["work"]
@@ -292,8 +294,9 @@ def test_the_app_can_be_used_during_a_long_merge(tmp_path):
             since = time.monotonic()
             assert not (await c.post("mkdir", path="/", name="Meanwhile")).get("error")
             assert "already exists" in (await c.post("mkdir", path="/", name="Meanwhile"))["error"]
-            assert time.monotonic() - since < 1 and not (await c.state())["work"]["finished"]
+            assert time.monotonic() - since < 5 and not (await c.state())["work"]["finished"]
             assert "Moving" in c.app.files_busy()
+            pause = 0
             w = await work_done(c)
             assert w["done"] == w["total"] and not w["failed"]
             assert await names(c) == ["A", "B", "Meanwhile"]            # the upload still finds its folder
