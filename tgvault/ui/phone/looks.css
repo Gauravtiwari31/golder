@@ -1,0 +1,128 @@
+/* The colour combinations of Settings, Appearance, Colours: <html data-look="forest">. shell.js has their names, theme.css
+   says what each variable is for. Every look sets the same variables, once for light and once for dark. Red for danger,
+   green for done and the colours of the file types are not in here: they have a meaning and stay the same.
+   An element with data-look inside the page shows that look too, the little pictures in the settings are made this way.
+   tests/test_phone_looks.py checks that everything can be read. "blue" is the look of theme.css, keep both the same. */
+
+/* ---- Golder blue ---- */
+[data-look=blue] {
+  --bg: #f5f7fb; --card: #ffffff; --raised: #ffffff; --press: #e6ecf6; --chosen: #ffffff; --ink: #14213d; --soft: #56617a; --line: #d9e1ee; --blue: #155eef;
+  --fill: #155eef; --fill-press: #0f4bc4; --tint: #e8f0fe; --navy: #14213d; --slab: #14213d; --slab-line: #14213d; --slab-press: #24345a; --slab-soft: #b4c1dc; --light: #7ba6ff; --t-folder-bg: #155eef;
+}
+[data-theme=dark][data-look=blue], [data-theme=dark] [data-look=blue] {
+  --bg: #0e1526; --card: #17203a; --raised: #1c2745; --press: #223052; --chosen: #3a4a75; --ink: #eaf0fb; --soft: #a3b0ca; --line: #2b3757; --blue: #7ba6ff;
+  --fill: #155eef; --fill-press: #1d64f2; --tint: #1b2b52; --navy: #17203a; --slab: #1f2b4d; --slab-line: #34436c; --slab-press: #2e3d66; --slab-soft: #b4c1dc; --light: #7ba6ff; --t-folder-bg: #155eef;
+}
+
+/* ---- Ocean ---- */
+[data-look=ocean] {
+  --bg: #eefafb; --card: #ffffff; --raised: #ffffff; --press: #daeff1; --chosen: #ffffff; --ink: #01272e; --soft: #566b6e; --line: #cee5e7; --blue: #077282;
+  --fill: #087687; --fill-press: #045f6c; --tint: #dbf5fa; --navy: #003d47; --slab: #003d47; --slab-line: #003d47; --slab-press: #0d515c; --slab-soft: #a1c0c7; --light: #6de8e7; --t-folder-bg: #087687;
+}
+[data-theme=dark][data-look=ocean], [data-theme=dark] [data-look=ocean] {
+  --bg: #051719; --card: #082427; --raised: #0d2c2f; --press: #17363a; --chosen: #275458; --ink: #e7f3f4; --soft: #93aaac; --line: #203e41; --blue: #65c2cb;
+  --fill: #087d8f; --fill-press: #008194; --tint: #123339; --navy: #082427; --slab: #09454f; --slab-line: #21636f; --slab-press: #205a65; --slab-soft: #aecdd4; --light: #6de8e7; --t-folder-bg: #087d8f;
+}
+
+/* ---- Forest ---- */
+[data-look=forest] {
+  --bg: #f3f9f0; --card: #ffffff; --raised: #ffffff; --press: #e4eede; --chosen: #ffffff; --ink: #142718; --soft: #606a5b; --line: #d8e4d3; --blue: #2d6e35;
+  --fill: #2d6e35; --fill-press: #1d5725; --tint: #e3f5e4; --navy: #17321e; --slab: #17321e; --slab-line: #17321e; --slab-press: #28452e; --slab-soft: #aabdad; --light: #c4e46d; --t-folder-bg: #2d6e35;
+}
+[data-theme=dark][data-look=forest], [data-theme=dark] [data-look=forest] {
+  --bg: #0e170a; --card: #182412; --raised: #1e2b17; --press: #283620; --chosen: #3f5234; --ink: #ecf2e9; --soft: #9da997; --line: #2f3d28; --blue: #99be81;
+  --fill: #3f7f46; --fill-press: #438349; --tint: #203321; --navy: #182412; --slab: #203a26; --slab-line: #38573e; --slab-press: #324e38; --slab-soft: #aabdad; --light: #c4e46d; --t-folder-bg: #3f7f46;
+}
+
+/* ---- Mint ---- */
+[data-look=mint] {
+  --bg: #ecfbf5; --card: #ffffff; --raised: #ffffff; --press: #d6f2e6; --chosen: #ffffff; --ink: #02291c; --soft: #536d63; --line: #cae8db; --blue: #007851;
+  --fill: #058057; --fill-press: #046745; --tint: #ddf6e9; --navy: #015c41; --slab: #015c41; --slab-line: #015c41; --slab-press: #147153; --slab-soft: #c6ebd9; --light: #92fed1; --t-folder-bg: #058057;
+}
+[data-theme=dark][data-look=mint], [data-theme=dark] [data-look=mint] {
+  --bg: #041811; --card: #07261c; --raised: #0c2e23; --press: #15382c; --chosen: #255645; --ink: #e8f3ee; --soft: #90aca0; --line: #1f4034; --blue: #6bc69e;
+  --fill: #038258; --fill-press: #06865b; --tint: #163527; --navy: #07261c; --slab: #014933; --slab-line: #046a4c; --slab-press: #006144; --slab-soft: #afd3c2; --light: #92fed1; --t-folder-bg: #038258;
+}
+
+/* ---- Sunset ---- */
+[data-look=sunset] {
+  --bg: #fef5f0; --card: #ffffff; --raised: #ffffff; --press: #fbe6d9; --chosen: #ffffff; --ink: #321825; --soft: #776357; --line: #f1dbcd; --blue: #b54302;
+  --fill: #c64900; --fill-press: #a43b00; --tint: #feeae3; --navy: #441b30; --slab: #441b30; --slab-line: #441b30; --slab-press: #592c42; --slab-soft: #cbaebb; --light: #feb674; --t-folder-bg: #c64900;
+}
+[data-theme=dark][data-look=sunset], [data-theme=dark] [data-look=sunset] {
+  --bg: #1e1006; --card: #2f1a0b; --raised: #382110; --press: #432a19; --chosen: #65422a; --ink: #f8eee7; --soft: #b5a092; --line: #4b3221; --blue: #fa934e;
+  --fill: #c64900; --fill-press: #cc4c00; --tint: #482212; --navy: #2f1a0b; --slab: #4b2338; --slab-line: #6d3c54; --slab-press: #62364c; --slab-soft: #cbaebb; --light: #feb674; --t-folder-bg: #c64900;
+}
+
+/* ---- Cherry ---- */
+[data-look=cherry] {
+  --bg: #fcf5f6; --card: #ffffff; --raised: #ffffff; --press: #f3e7e8; --chosen: #ffffff; --ink: #2b1e1e; --soft: #716264; --line: #e9dcdd; --blue: #c30839;
+  --fill: #c30839; --fill-press: #9f002c; --tint: #fee9e9; --navy: #221718; --slab: #221718; --slab-line: #221718; --slab-press: #342828; --slab-soft: #c4b2b3; --light: #fd959e; --t-folder-bg: #c30839;
+}
+[data-theme=dark][data-look=cherry], [data-theme=dark] [data-look=cherry] {
+  --bg: #1a1112; --card: #281c1d; --raised: #312324; --press: #3b2c2e; --chosen: #5b4547; --ink: #f5eeef; --soft: #b0a0a1; --line: #433435; --blue: #ff8891;
+  --fill: #d72b49; --fill-press: #db304c; --tint: #491f21; --navy: #281c1d; --slab: #302425; --slab-line: #4d3e3f; --slab-press: #443737; --slab-soft: #c4b2b3; --light: #fd959e; --t-folder-bg: #d72b49;
+}
+
+/* ---- Rose ---- */
+[data-look=rose] {
+  --bg: #fef4f8; --card: #ffffff; --raised: #ffffff; --press: #fbe3ed; --chosen: #ffffff; --ink: #331724; --soft: #756069; --line: #f1d8e2; --blue: #c11f75;
+  --fill: #cb2c7d; --fill-press: #aa1d67; --tint: #fee9f0; --navy: #671c43; --slab: #671c43; --slab-line: #671c43; --slab-press: #7f2e57; --slab-soft: #dcb3c4; --light: #febad9; --t-folder-bg: #cb2c7d;
+}
+[data-theme=dark][data-look=rose], [data-theme=dark] [data-look=rose] {
+  --bg: #1e0e16; --card: #2e1722; --raised: #371d2a; --press: #432734; --chosen: #653e50; --ink: #f8ecf1; --soft: #b59da7; --line: #4a2f3c; --blue: #f886ba;
+  --fill: #cf2f80; --fill-press: #d33484; --tint: #461e2f; --navy: #2e1722; --slab: #651e43; --slab-line: #8b3661; --slab-press: #7e3258; --slab-soft: #dfb6c6; --light: #febad9; --t-folder-bg: #cf2f80;
+}
+
+/* ---- Plum ---- */
+[data-look=plum] {
+  --bg: #f9f5fe; --card: #ffffff; --raised: #ffffff; --press: #eee7f7; --chosen: #ffffff; --ink: #251c36; --soft: #6b6474; --line: #e3dced; --blue: #743dc1;
+  --fill: #743dc1; --fill-press: #5d2c9f; --tint: #f1ecfe; --navy: #341a57; --slab: #341a57; --slab-line: #341a57; --slab-press: #472c6d; --slab-soft: #bcb1d3; --light: #d2b4fc; --t-folder-bg: #743dc1;
+}
+[data-theme=dark][data-look=plum], [data-theme=dark] [data-look=plum] {
+  --bg: #16111d; --card: #231c2d; --raised: #2b2235; --press: #352c40; --chosen: #524562; --ink: #f2eef7; --soft: #a8a1b2; --line: #3d3448; --blue: #c09afe;
+  --fill: #8854d9; --fill-press: #8c59de; --tint: #32264a; --navy: #231c2d; --slab: #3b235d; --slab-line: #593d83; --slab-press: #503775; --slab-soft: #bcb1d3; --light: #d2b4fc; --t-folder-bg: #8854d9;
+}
+
+/* ---- Gold ---- */
+[data-look=gold] {
+  --bg: #fcf7e8; --card: #ffffff; --raised: #ffffff; --press: #f3ead1; --chosen: #ffffff; --ink: #272112; --soft: #6e664f; --line: #e9dfc3; --blue: #896100;
+  --fill: #906600; --fill-press: #755200; --tint: #faeeda; --navy: #2a2313; --slab: #2a2313; --slab-line: #2a2313; --slab-press: #3c3522; --slab-soft: #beb7a6; --light: #ffd24e; --t-folder-bg: #906600;
+}
+[data-theme=dark][data-look=gold], [data-theme=dark] [data-look=gold] {
+  --bg: #191304; --card: #271f06; --raised: #2f260a; --press: #393013; --chosen: #584b22; --ink: #f3f0e6; --soft: #ada48b; --line: #41381c; --blue: #cdad68;
+  --fill: #956a0a; --fill-press: #996e12; --tint: #392b14; --navy: #271f06; --slab: #332a16; --slab-line: #50452c; --slab-press: #473d27; --slab-soft: #beb7a6; --light: #ffd24e; --t-folder-bg: #956a0a;
+}
+
+/* ---- Coffee ---- */
+[data-look=coffee] {
+  --bg: #fef6ee; --card: #ffffff; --raised: #ffffff; --press: #f6e8da; --chosen: #ffffff; --ink: #2e1d13; --soft: #726456; --line: #ecddce; --blue: #7d4e30;
+  --fill: #7d4e30; --fill-press: #643b20; --tint: #fcebe2; --navy: #412a1e; --slab: #412a1e; --slab-line: #412a1e; --slab-press: #553c2e; --slab-soft: #c7b3a8; --light: #eabe94; --t-folder-bg: #7d4e30;
+}
+[data-theme=dark][data-look=coffee], [data-theme=dark] [data-look=coffee] {
+  --bg: #1c1106; --card: #2b1c0b; --raised: #342310; --press: #3f2d19; --chosen: #5f462a; --ink: #f6efe7; --soft: #b1a292; --line: #463521; --blue: #d2a787;
+  --fill: #986748; --fill-press: #9c6a4b; --tint: #3b2a1f; --navy: #2b1c0b; --slab: #483226; --slab-line: #684d3e; --slab-press: #5e4638; --slab-soft: #cdb9ae; --light: #eabe94; --t-folder-bg: #986748;
+}
+
+/* ---- Graphite ---- */
+[data-look=graphite] {
+  --bg: #f7f7f8; --card: #ffffff; --raised: #ffffff; --press: #eaeaec; --chosen: #ffffff; --ink: #1f2129; --soft: #64666c; --line: #dfdfe1; --blue: #46484c;
+  --fill: #46484c; --fill-press: #333438; --tint: #eceff6; --navy: #262628; --slab: #262628; --slab-line: #262628; --slab-press: #37383a; --slab-soft: #b3b7c2; --light: #d6d7da; --t-folder-bg: #46484c;
+}
+[data-theme=dark][data-look=graphite], [data-theme=dark] [data-look=graphite] {
+  --bg: #131415; --card: #1f2021; --raised: #262729; --press: #303133; --chosen: #4b4c4e; --ink: #f0f0f1; --soft: #a2a4ab; --line: #38383a; --blue: #afb1b5;
+  --fill: #707277; --fill-press: #74757a; --tint: #2c2e32; --navy: #1f2021; --slab: #2d2e30; --slab-line: #48494b; --slab-press: #404143; --slab-soft: #b3b7c2; --light: #d6d7da; --t-folder-bg: #707277;
+}
+
+/* ---- Midnight ---- */
+[data-look=midnight] {
+  --bg: #f2f8fe; --card: #ffffff; --raised: #ffffff; --press: #e1ecf7; --chosen: #ffffff; --ink: #1a2131; --soft: #5d6874; --line: #d6e1ed; --blue: #233e7c;
+  --fill: #233e7c; --fill-press: #142b60; --tint: #e8effe; --navy: #070e21; --slab: #070e21; --slab-line: #070e21; --slab-press: #161f33; --slab-soft: #afb7ca; --light: #abeeff; --t-folder-bg: #233e7c;
+}
+[data-theme=dark][data-look=midnight], [data-theme=dark] [data-look=midnight] {
+  --bg: #030910; --card: #0d1823; --raised: #1b2836; --press: #243241; --chosen: #3a4e62; --ink: #ebf1f7; --soft: #9aa6b3; --line: #2c3a48; --blue: #93b1ed;
+  --fill: #5271b3; --fill-press: #5575b7; --tint: #232e43; --navy: #0d1823; --slab: #1f273b; --slab-line: #37425a; --slab-press: #313a50; --slab-soft: #afb7ca; --light: #abeeff; --t-folder-bg: #5271b3;
+}
+
+/* ---- Pure black in dark mode ---- Black pixels are switched off on many screens. */
+[data-theme=dark][data-black], [data-theme=dark][data-black] [data-look] { --bg: #000000; }

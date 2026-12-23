@@ -206,6 +206,8 @@ def test_telegram_store_adapter():
     assert fc.uploads == [("x.00001.bin", data, 512, 5000)]    # retried with a fresh stream, once
     assert fc.sent == [("x.00001.bin", "tgv1:c:f:1", True)]     # send retry reused the upload
     assert run(s.get_blob(mid)) == data
+    seen = []
+    assert run(s.get_blob(mid, lambda *a: seen.append(a))) == data and seen == [(5000, 5000)]
     assert run(s.sizes([mid, 999])) == {mid: 5000, 999: None}
     with pytest.raises(MissingMessage):
         run(s.get_blob(999))
@@ -223,9 +225,9 @@ def test_telethon_contract():
             "send_file": {"caption", "force_document"},
             "send_message": {"link_preview"},
             "get_messages": {"ids"},
-            "download_file": {"file", "part_size_kb", "file_size"},
+            "download_file": {"file", "part_size_kb", "file_size", "progress_callback"},
             "delete_messages": {"message_ids"},
-            "iter_messages": {"reverse"}}
+            "iter_messages": {"reverse", "min_id", "wait_time"}}
     for name, params in want.items():
         have = set(inspect.signature(getattr(TelegramClient, name)).parameters)
         assert params <= have, (name, params - have)

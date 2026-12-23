@@ -28,8 +28,8 @@
 
   <section data-stage="setup" hidden>
     <h1>Connect your Telegram account</h1>
-    <p class="lead">Enter the API ID and API Hash from my.telegram.org. They are free and stay on this computer.</p>
-    <p class="hint">Golder uses the Telegram API. It is unofficial and not affiliated with Telegram.</p>
+    <p class="lead">Enter the API ID and API Hash from my.telegram.org. They are free, and Golder saves them only on this computer.</p>
+    <p class="hint">Golder uses the Telegram API and is part of the Telegram ecosystem. It is an unofficial app, not made by Telegram. <a href="https://github.com/Gauravtiwari31/golder/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a></p>
     <form data-action="keys">
       <label for="api_id">API ID</label>
       <input id="api_id" name="api_id" inputmode="numeric" autocomplete="off" placeholder="1234567" required>
@@ -68,7 +68,7 @@
     <div id="pane-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
       <form data-action="phone">
         <label for="phone">Phone number</label>
-        <input id="phone" name="phone" type="tel" autocomplete="off" placeholder="+91 98765 43210" required>
+        <input id="phone" name="phone" type="tel" autocomplete="off" placeholder="+91 00000 00000" required>
         <button class="primary" id="send-code">Send code</button>
       </form>
       <form data-action="code" id="code-form" hidden>
@@ -109,7 +109,7 @@
       <label class="check"><input type="checkbox" name="remember" checked> Remember on this computer</label>
       <button class="primary" id="pp-button"></button>
     </form>
-    <button class="link" data-do="logout">Log out</button>
+    <button class="link" data-do="logout" id="passphrase-logout">Log out</button>
   </section>
 
   <section data-stage="ready" hidden>
@@ -168,7 +168,7 @@
   <details><summary>Is the space really 1 PB?</summary><p>No. Windows needs a number to show, so Golder shows 1 PB. Telegram does not publish a total limit, and it can slow down or limit heavy use.</p></details>
   <details><summary>Can I open my files on my phone?</summary><p>Use the Golder app for Android. There is no iPhone version. In the Telegram app you only see encrypted pieces, which cannot be opened. Do not delete them.</p></details>
   <details><summary>Can other people or Telegram see my files?</summary><p>Not their contents or names. These are encrypted on your computer. Telegram can see the size and number of the pieces and when you upload them.</p></details>
-  <p class="hint"><a href="https://github.com/Gauravtiwari31/golder/blob/main/SETUP.md" target="_blank" rel="noreferrer">Full setup guide</a></p>
+  <p class="hint"><a href="https://github.com/Gauravtiwari31/golder/blob/main/SETUP.md" target="_blank" rel="noreferrer">Full setup guide</a> · <a href="https://github.com/Gauravtiwari31/golder/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a></p>
 </dialog>
 <dialog id="ask">
   <p id="ask-text"></p>

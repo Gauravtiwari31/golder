@@ -109,6 +109,9 @@ class Index:
             "SELECT * FROM files WHERE path = ? AND status = 'complete' ORDER BY commit_msg DESC",
             (path,)).fetchall()
 
+    def by_fid(self, fid: str) -> sqlite3.Row | None:
+        return self.db.execute("SELECT * FROM files WHERE fid = ? AND status = 'complete'", (fid,)).fetchone()
+
     def latest(self, path: str) -> sqlite3.Row | None:
         rows = self.by_path(path)
         return rows[0] if rows else None

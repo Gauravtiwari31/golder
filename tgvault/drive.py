@@ -158,7 +158,10 @@ class DriveVault(Vault):
             t.state, t.error = "failed", str(e) or type(e).__name__
             self._spawn(self._discard([c[1] for c in chunks]))      # if this fails too, gc finds them
             if path in self.blanks:
-                self._arm(path)
+                if size != 0 and self.index.latest(path):       # the older version stays, not an empty file
+                    del self.blanks[path]
+                else:
+                    self._arm(path)
             raise
         meta = {"fid": fid, "path": path, "size": total, "mtime": time.time() if mtime is None else mtime,
                 "sha256": whole.hexdigest(), "chunk_size": self.chunk_size, "n": n, "ts": int(time.time())}
@@ -230,6 +233,11 @@ class DriveVault(Vault):
 
     async def _remove_old(self, rows) -> None:
         """The replacement is already committed and wins, so a failure here must not fail the write."""
+        try:
+            rows = await self.still_there(rows)
+        except Exception as e:
+            log.warning("old copies not removed yet, the news could not be read: %r", e)
+            return
         for row in rows:
             try:
                 await self.rm_file(row)
@@ -406,9 +414,13 @@ class DriveVault(Vault):
                 await batched([self._recommit(r, dst + r["path"][len(src):])
                                for r in self.index.list(src + "/")])
             elif rows := self.index.by_path(src):       # no rows: it was only a blank
-                replaced = self.index.by_path(dst)
-                await self._recommit(rows[0], dst)
-                await self._remove_old(replaced + rows[1:])
+                row, old = rows[0], self.index.by_path(dst) + rows[1:]
+                if old:                                 # do not replace a file by one that is gone
+                    row = next(iter(await self.still_there([row])), None)
+                    if row is None:
+                        raise VaultError(f"{src} was renamed or deleted on another device")
+                await self._recommit(row, dst)
+                await self._remove_old(old)
         await self._keep_parent(src)
 
     async def remove(self, path: str) -> None:
@@ -425,7 +437,9 @@ class DriveVault(Vault):
             found = True
         async with self.log_lock:
             rows = self.index.by_path(path) + self.index.list(path + "/")
-            await batched([self.rm_file(r) for r in rows])
+            there = await self.still_there(rows, path)
+            self.check_moved(path, rows, there)
+            await batched([self.rm_file(r) for r in there])
         if not rows and not found:
             raise VaultError(f"{path} not found")
         await self._keep_parent(path)

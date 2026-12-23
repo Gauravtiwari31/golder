@@ -30,10 +30,10 @@ class MissingMessage(Exception):
 class Store(Protocol):
     async def put_blob(self, data: bytes, name: str, caption: str, progress=None) -> int: ...
     async def put_text(self, text: str) -> int: ...
-    async def get_blob(self, msg_id: int) -> bytes: ...
+    async def get_blob(self, msg_id: int, progress=None) -> bytes: ...
     async def sizes(self, msg_ids: list[int]) -> dict[int, int | None]: ...
     async def delete(self, msg_ids: list[int]) -> None: ...
-    def scan(self) -> AsyncIterator[Entry]: ...   # oldest message first
+    def scan(self, after: int = 0) -> AsyncIterator[Entry]: ...   # oldest first, only ids above `after`
 
 
 async def with_retry(call, tries: int = 6):
@@ -82,13 +82,15 @@ class TelegramStore:
         msg = await with_retry(lambda: self.client.send_message(self.chan, text, link_preview=False))
         return msg.id
 
-    async def get_blob(self, msg_id: int) -> bytes:
+    async def get_blob(self, msg_id: int, progress=None) -> bytes:
+        """progress(received, total) is optional, as in put_blob."""
+        extra = {"progress_callback": progress} if progress else {}
         # Fetch the message right before downloading: file references expire after a while.
         msg = await with_retry(lambda: self.client.get_messages(self.chan, ids=msg_id))
         if msg is None or msg.file is None:
             raise MissingMessage(msg_id)
         return await with_retry(lambda: self.client.download_file(
-            msg, bytes, part_size_kb=PART_KB, file_size=msg.file.size))
+            msg, bytes, part_size_kb=PART_KB, file_size=msg.file.size, **extra))
 
     async def sizes(self, msg_ids: list[int]) -> dict[int, int | None]:
         msgs = await with_retry(lambda: self.client.get_messages(self.chan, ids=msg_ids))
@@ -98,8 +100,10 @@ class TelegramStore:
         if msg_ids:
             await with_retry(lambda: self.client.delete_messages(self.chan, msg_ids))
 
-    async def scan(self) -> AsyncIterator[Entry]:
-        async for m in self.client.iter_messages(self.chan, reverse=True):
+    async def scan(self, after: int = 0) -> AsyncIterator[Entry]:
+        # Telethon rests a second between pages of a long list. Someone waits for the news, so not then.
+        async for m in self.client.iter_messages(self.chan, reverse=True, min_id=after,
+                                                 wait_time=0 if after else None):
             yield Entry(m.id, m.message or "", m.date, m.file.size if m.file else None)
 
 

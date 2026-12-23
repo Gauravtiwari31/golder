@@ -82,11 +82,13 @@ class LogState:
     commits: dict = field(default_factory=dict)   # fid -> [(Entry, meta), ...]
     tombs: set = field(default_factory=set)       # deleted fids
     bad: list = field(default_factory=list)       # unreadable records: reported, never auto-deleted
+    last: int = 0                                 # newest message that was read
 
 
 async def scan_log(store: Store, key: bytes) -> LogState:
     st = LogState()
     async for e in store.scan():
+        st.last = e.msg_id
         rec = parse(e.text)
         if rec is None:
             continue                               # service messages, stray posts
@@ -134,6 +136,7 @@ class Vault:
     key: bytes
     chunk_size: int
     workers: int = 3
+    seen: int = 0           # the index knows every rename and delete up to this message
 
     # ---------- upload ----------
     async def put(self, local: Path, remote: str, *, force: bool = False, restart: bool = False) -> str:
@@ -180,7 +183,7 @@ class Vault:
         sealed = b64e(seal(self.key, json.dumps(meta).encode(), commit_aad(fid)))
         commit_msg = await self.store.put_text(f"{P}:commit:{fid}:{sealed}")   # THE commit point
         self.index.complete(fid, meta["sha256"], commit_msg, meta["ts"])
-        for row in old:                                         # --force: old copy goes only now
+        for row in await self.still_there(old):                 # --force: old copy goes only now
             await self.rm_file(row)
         return fid
 
@@ -241,9 +244,43 @@ class Vault:
         rows = self.index.by_path(norm(remote))
         if not rows:
             raise VaultError(f"{remote} not found")
-        for row in rows:
+        there = await self.still_there(rows)
+        self.check_moved(remote, rows, there)
+        for row in there:
             await self.rm_file(row)
-        return len(rows)
+        return len(there)
+
+    # Another device may have renamed a file since the list was read. The file id stays the same, so deleting
+    # "the old copy at this path" would delete the renamed file. That is why the news is read before every delete.
+    async def catch_up(self) -> None:
+        """Learn what happened to the files in the index. New files are left to `rebuild`."""
+        async for e in self.store.scan(self.seen):
+            kind, rest = parse(e.text) or ("", "")
+            fid, _, blob = rest.partition(":")
+            row = self.index.by_fid(fid) if kind in ("commit", "tomb") else None
+            if row and kind == "tomb":
+                self.index.drop_file(fid)
+            elif row and e.msg_id > row["commit_msg"]:
+                try:
+                    meta = json.loads(open_sealed(self.key, b64d(blob), commit_aad(fid)))
+                except (ValueError, InvalidTag):
+                    log.warning("unreadable record in message %d", e.msg_id)
+                else:
+                    self.index.recommit(fid, meta["path"], meta["mtime"], e.msg_id)
+            self.seen = e.msg_id
+
+    async def still_there(self, rows, folder: str | None = None) -> list:
+        """The rows that no other device has moved or deleted, as they are now. Inside `folder` they may move."""
+        if not rows:
+            return []
+        await self.catch_up()
+        now = [(row, self.index.by_fid(row["fid"])) for row in rows]
+        return [new for row, new in now if new and (
+            new["path"] == row["path"] or folder and new["path"].startswith(folder + "/"))]
+
+    def check_moved(self, path: str, rows, there) -> None:
+        if not there and any(self.index.by_fid(row["fid"]) for row in rows):
+            raise VaultError(f"{path} was renamed or moved on another device, so it was not deleted")
 
     async def rm_file(self, row) -> None:
         fid = row["fid"]
@@ -276,6 +313,7 @@ class Vault:
         st = await scan_log(self.store, self.key)
         files, problems, _ = live_files(st)
         self.index.replace_complete(files)
+        self.seen = st.last
         return problems + [f"unreadable record in message {e.msg_id}" for e in st.bad]
 
     async def gc(self, grace: timedelta, *, delete: bool = False) -> list[int]:
@@ -284,6 +322,7 @@ class Vault:
         st = await scan_log(self.store, self.key)
         files, _, broken = live_files(st)
         self.index.replace_complete(files)
+        self.seen = st.last
         keep = {f["commit"].msg_id for f in files}
         for f in files:
             keep.update(e.msg_id for e in f["chunks"].values())

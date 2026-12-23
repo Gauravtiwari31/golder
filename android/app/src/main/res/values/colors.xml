@@ -1,1 +1,2 @@
-<?xml version="1.0" encoding="utf-8"?><resources><color name="brand">#155EEF</color></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="brand">#155EEF</color><color name="mark_bg">#F5F7FB</color><color name="mark_slab">#14213D</color><color name="mark_fill">#155EEF</color><color name="mark_light">#7BA6FF</color><color name="mark_edge">#14213D</color></resources>

@@ -287,7 +287,7 @@ class App:
         self.need("login")
         phone = re.sub(r"[\s()-]", "", phone)
         if not re.fullmatch(r"\+[0-9]{7,15}", phone):
-            raise Refused("Write the number with the country code, like +91 98765 43210.")
+            raise Refused("Write the number with the country code, like +91 00000 00000.")
         if self.task:
             self.task.cancel()                      # stop waiting for a QR scan
         self.qr_image = ""

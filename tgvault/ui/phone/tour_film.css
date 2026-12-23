@@ -1,0 +1,201 @@
+/* The film: see tour_film.js. The stage is always 400 x 780 and is made larger or smaller as a whole. Inside it only
+   .t- classes are used. --z takes back the text size of Android, a drawn phone keeps its proportions. */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: calc(var(--top) + 8px) 0 calc(var(--bottom) + 8px); border: 0; box-sizing: border-box;
+  background: var(--slab); color: var(--slab-ink); overflow: hidden; outline: 0; -webkit-user-select: none; user-select: none; }
+.tour[open] { display: grid; grid-template: "bars" auto "picture" minmax(0, 1fr) "words" auto "foot" auto / minmax(0, 1fr); }
+.tour::backdrop { background: var(--slab); }
+.tour .i { width: 24px; height: 24px; }
+.tour-bars { grid-area: bars; display: flex; align-items: center; padding: 0 4px 0 12px; }
+.tour-bars > button { flex: 1; min-width: 0; height: 48px; padding: 0 2px; border: 0; border-radius: 0; background: none; }
+.tour-bars > button:active:not(:disabled) { background: none; transform: none; }
+.tour-bars i { display: block; height: 4px; border-radius: 2px; background: var(--slab-press); overflow: hidden; }
+.tour-bars b { display: block; height: 100%; border-radius: 2px; background: var(--light); transform: scaleX(0); transform-origin: left; }
+.tour .tour-x { flex: none; width: 48px; height: 48px; color: var(--slab-ink); }
+.tour :is(.tour-x, .tour-keys button):active:not(:disabled) { background: var(--slab-press); }
+.tour-picture { grid-area: picture; position: relative; overflow: hidden; touch-action: none; }
+.tour-words { grid-area: words; display: grid; padding: 14px 24px 0; }
+.tour-words > div { grid-area: 1 / 1; opacity: 0; }
+.tour-words small { display: block; margin-bottom: 2px; font-size: 14px; font-weight: 600; color: var(--light); }
+.tour-words h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.25; letter-spacing: var(--tight); font-weight: var(--w-bold); color: var(--slab-ink); }
+.tour-words p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--slab-soft); }
+.tour-words p + p { margin-top: 4px; font-size: 13px; }
+.tour-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 12px 16px 0 12px; }
+.tour-keys { flex: none; display: flex; }
+.tour-keys button { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 0; border-radius: var(--r3); background: none; color: var(--slab-ink); }
+.tour-keys button:disabled { opacity: .35; }
+.tour-extra { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0; }
+.tour-extra > :is(a, button) { display: grid; place-items: center; min-height: 48px; padding: 4px 16px; box-sizing: border-box; border: 1px solid var(--slab-soft); border-radius: var(--r3); background: none; color: var(--slab-ink); font-size: 15px; line-height: 1.2; font-weight: 600; text-align: center; text-decoration: none; }
+.tour-extra > .primary { border-color: transparent; background: var(--fill); color: #fff; }
+.tour :is(.tour-extra, .tour-keys) > [hidden] { display: none; }
+
+/* On its side and on large screens: the words on the left, the phone on the right. */
+@media (orientation: landscape) {
+  .tour[open] { grid-template: "bars bars" auto "words picture" minmax(0, 1fr) "foot picture" auto / minmax(0, 1.1fr) minmax(0, 1fr); }
+  .tour-words { align-items: center; padding-left: max(32px, 8vw); }
+  .tour-words h2 { font-size: clamp(22px, 7vh, 80px); line-height: 1.12; margin-bottom: .35em; }
+  .tour-words p { font-size: clamp(14px, 3.7vh, 44px); }
+  .tour-words small { font-size: clamp(13px, 2.9vh, 34px); margin-bottom: .5em; }
+  .tour-words p + p { font-size: clamp(12px, 2.8vh, 32px); margin-top: .7em; }
+  .tour-foot { justify-content: flex-start; gap: 24px; padding-left: max(20px, calc(8vw - 12px)); }
+}
+@media (orientation: landscape) and (min-height: 600px) { .tour-words { align-items: end; } .tour-foot { padding-top: 28px; padding-bottom: 28vh; } }
+
+/* For filming: only the picture and the words. */
+.film .tour :is(.tour-bars, .tour-foot) { display: none; }
+.film .tour { padding: 0; }
+@media (orientation: landscape) { .film .tour-words { align-items: center; } }
+.tour-outro { display: none; position: absolute; inset: 0; place-content: center; justify-items: center; gap: 2vh; background: var(--slab); opacity: 0; text-align: center; }
+.film .tour-outro { display: grid; }
+.tour-outro .mark { --u: clamp(2px, .5vh, 6px); color: inherit; margin-bottom: 2vh; }
+.tour-outro .mark-arrow { color: #fff; }
+.tour-outro .mark-drive { background: #fff; border-color: #fff; }
+.tour-outro .mark-light { background: var(--fill); animation: none; }
+.tour-outro b { font-size: clamp(32px, 9vh, 96px); line-height: 1.1; letter-spacing: var(--tight); }
+.tour-outro span { font-size: clamp(16px, 3.4vh, 36px); color: var(--slab-soft); }
+
+/* ---- The stage ---- */
+.t-stage { position: absolute; left: 0; top: 0; width: 400px; height: 780px; transform-origin: 0 0; font-size: calc(16px * var(--z)); line-height: 1.35; color: var(--ink); text-align: left; pointer-events: none; }
+.t-stage * { box-sizing: border-box; }
+.t-scene, .t-abs { position: absolute; }
+.t-scene { inset: 0; display: none; }
+.t-scene.on { display: block; }
+.t-stage .i { width: 24px; height: 24px; flex: none; }
+.t-stage b, .t-stage .t-h { font-weight: var(--w-bold); }
+.t-stage small { font-size: calc(13px * var(--z)); color: var(--soft); }
+.t-phone { position: absolute; inset: 12px; border: 8px solid #05070d; border-radius: 48px; background: #05070d; box-shadow: 0 0 0 1.5px var(--slab-soft), 0 24px 60px rgb(0 0 0 / .4); }
+.t-screen { position: absolute; inset: 0; border-radius: 40px; background: var(--bg); overflow: hidden; }
+.t-page { position: absolute; inset: 0; padding: 40px 18px 0; background: var(--bg); }
+.t-clock { position: absolute; z-index: 3; left: 26px; top: 11px; font-size: calc(13px * var(--z)); font-weight: 600; }
+.t-cam { position: absolute; z-index: 3; left: 50%; top: 12px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #05070d; }
+.t-h { font-size: calc(23px * var(--z)); line-height: 1.2; letter-spacing: var(--tight); margin: 0 0 6px; }
+.t-p { color: var(--soft); font-size: calc(14px * var(--z)); margin: 0 0 4px; }
+.t-label { font-size: calc(14px * var(--z)); font-weight: 600; margin: 16px 0 6px; }
+.t-field { position: relative; display: flex; align-items: center; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r3); background: var(--card); white-space: nowrap; overflow: hidden; }
+.t-field > .t-hint { position: absolute; left: 14px; color: var(--soft); opacity: .8; }
+.t-field.t-on::after, .t-focus { content: ""; position: absolute; inset: -1px; border: 2px solid var(--blue); border-radius: inherit; }
+.t-button { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; margin-top: 18px; border-radius: var(--r3); background: var(--fill); color: #fff; font-weight: 600; }
+.t-button.t-second { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.t-button.t-abs { position: absolute; margin: 0; }
+.t-ring { position: absolute; inset: -5px; border: 3px solid var(--light); border-radius: calc(var(--r3) + 5px); opacity: 0; }
+.t-finger { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgb(255 255 255 / .55); border: 2px solid rgb(255 255 255 / .9); box-shadow: 0 2px 12px rgb(0 0 0 / .35); opacity: 0; }
+.t-check { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ok); color: var(--card); }
+.t-check .i { width: 18px !important; height: 18px !important; }
+
+/* step 1 */
+.t-photo { position: absolute; border-radius: 4px; overflow: hidden; }
+.t-photo svg { display: block; width: 100%; height: 100%; }
+.t-part { position: absolute; display: flex; align-items: center; font-size: calc(14px * var(--z)); font-weight: 600; color: var(--slab-ink); }
+.t-piece { position: absolute; width: 74px; height: 74px; overflow: hidden; border-radius: 4px; }
+.t-piece svg:not(.i) { display: block; width: 100%; height: 100%; }
+.t-sealed { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--fill); color: #fff; }
+.t-sealed .i { width: 34px; height: 34px; }
+.t-channel { position: absolute; border-radius: 24px; background: var(--slab-press); border: 1px solid var(--slab-line); color: var(--slab-ink); }
+.t-channel .t-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
+.t-channel small { color: var(--slab-soft); }
+.t-slot { position: absolute; border-radius: 12px; border: 1.5px dashed var(--slab-soft); opacity: .55; }
+.t-tag { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--slab-press); color: var(--slab-ink); font-size: calc(14px * var(--z)); font-weight: 600; white-space: nowrap; }
+.t-tag .i { width: 20px; height: 20px; }
+
+/* step 2 */
+.t-address { position: absolute; z-index: 2; left: 14px; right: 14px; top: 40px; height: 42px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 21px; background: var(--press); font-size: calc(15px * var(--z)); }
+.t-address .i { width: 18px; height: 18px; color: var(--soft); }
+.t-web { padding-top: 108px; }
+.t-web .t-button, .t-web .t-field, .t-web .t-line { border-radius: 8px; }
+.t-line { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); margin-top: 10px; font-weight: 500; color: var(--blue); }
+.t-line > .i { width: 20px; height: 20px; margin-left: auto; color: var(--soft); }
+.t-note { position: absolute; z-index: 4; left: 10px; right: 10px; top: 36px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: var(--raised); box-shadow: var(--e2); }
+.t-note small { display: block; }
+.t-value { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 62px; padding: 6px 10px 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); margin-top: 10px; }
+.t-value small { display: block; }
+.t-copy { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--tint); color: var(--blue); }
+.t-copy .t-check { position: absolute; inset: 0; width: auto; height: auto; border-radius: inherit; }
+
+/* the pages before the files */
+.t-banner { display: flex; align-items: center; gap: 10px; height: 54px; margin: 0 -8px 16px; padding: 0 16px; border-radius: 22px; background: var(--fill); color: #fff; font-size: calc(18px * var(--z)); }
+.t-banner .mark { --u: .5px; }
+.t-banner span:last-child { margin-left: auto; font-size: calc(15px * var(--z)); font-weight: 600; }
+.t-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 18px; font-size: calc(12px * var(--z)); color: var(--soft); }
+.t-steps > span { position: relative; padding-top: 10px; }
+.t-steps i { position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.t-steps i b { display: block; height: 100%; background: var(--blue); }
+.t-tabs { position: relative; display: flex; height: 46px; padding: 4px; border-radius: 16px; background: var(--press); font-size: calc(15px * var(--z)); font-weight: 600; }
+.t-tabs > div { position: relative; flex: 1; display: grid; place-items: center; }
+.t-tabs > .t-tab-light { position: absolute; left: 4px; top: 4px; bottom: 4px; width: calc(50% - 4px); border-radius: 13px; background: var(--card); box-shadow: var(--e1); }
+.t-pane { position: absolute; }
+.t-qr { width: 208px; height: 208px; margin: 0 auto 16px; padding: 18px; border-radius: 20px; background: #fff; border: 1px solid var(--line); }
+.t-qr svg { display: block; width: 100%; height: 100%; fill: #101828; fill-rule: evenodd; }
+.t-word { position: absolute; display: grid; place-items: center; border-radius: 22px; background: var(--tint); color: var(--blue); font-weight: 600; }
+.t-card { position: absolute; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: var(--slab); color: var(--slab-ink); }
+.t-card small { display: block; color: var(--slab-soft); }
+
+/* the files */
+.t-row { display: flex; align-items: center; gap: 8px; }
+.t-page > .t-row, .t-page > .i { position: absolute; }
+.t-chip { padding: 7px 14px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); font-size: calc(13px * var(--z)); font-weight: 600; }
+.t-chip:first-child { background: var(--navy); border-color: transparent; color: #fff; }
+.t-sort { height: 30px; padding: 0 8px; font-size: calc(13px * var(--z)); font-weight: 600; }
+.t-sort .i { width: 18px; height: 18px; color: var(--blue); }
+.t-file { position: absolute; width: 340px; height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 8px; border-radius: 14px; }
+.t-file > div { position: relative; flex: 1; }
+.t-file b { display: block; font-size: calc(15px * var(--z)); font-weight: 600; }
+.t-stage .tile { position: relative; width: 44px; height: 44px; border-radius: 13px; }
+.t-stage .tile > svg:not(.i) { width: 100%; height: 100%; }
+.t-tint { position: absolute; inset: 0; border-radius: inherit; background: var(--tint); }
+.t-picked { position: relative; background: var(--fill); color: #fff; }
+.t-nav { position: absolute; left: 10px; right: 10px; bottom: 12px; height: 64px; display: flex; align-items: stretch; padding: 0 6px; border-radius: 26px; background: var(--slab); border: 1px solid var(--slab-line); color: var(--slab-soft); box-shadow: var(--e2); }
+.t-tab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: calc(11px * var(--z)); font-weight: 600; }
+.t-nav > :first-child { color: var(--slab-ink); }
+.t-add { position: relative; flex: none; width: 58px; height: 58px; margin: -20px 6px 0; border-radius: 19px; box-shadow: 0 0 0 5px var(--bg); }
+.t-add-box { position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; overflow: hidden; background: var(--fill); color: #fff; }
+.t-add-box .i { position: relative; width: 28px; height: 28px; }
+.t-add-dark, .t-add-level { position: absolute; inset: 0; opacity: 0; }
+.t-add-dark { background: rgb(0 0 0 / .45); }
+.t-add-level { background: var(--fill); transform-origin: bottom; }
+.t-shade { position: absolute; inset: 0; background: rgb(8 14 28 / .5); opacity: 0; }
+.t-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 202px; padding: 22px 18px; border-radius: 26px 26px 0 0; background: var(--raised); transform: translateY(105%); }
+.t-sheet > b { display: block; margin-bottom: 10px; }
+.t-choice { position: relative; display: flex; align-items: center; gap: 16px; height: 54px; padding: 0 8px; }
+.t-front { z-index: 2; }
+.t-photo .t-check { position: absolute; right: 6px; top: 6px; background: var(--fill); color: #fff; }
+.t-note.t-loud { display: block; padding: 14px 16px 10px; }
+.t-loud .mark { --u: .5px; }
+.t-loud .mark-drive { background: var(--ink); border-color: var(--ink); }
+.t-loud .t-row { gap: 12px; }
+.t-keys { margin-top: 8px; gap: 24px !important; color: var(--blue); font-size: calc(14px * var(--z)); font-weight: 600; }
+.t-progress { height: 4px; margin-top: 12px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.t-progress > div { height: 100%; background: var(--blue); transform-origin: left; }
+
+/* the viewers */
+.t-above { z-index: 1; background: var(--bg); }
+.t-order { position: absolute; left: 34px; }
+.t-view { position: absolute; z-index: 4; inset: 0; border-radius: inherit; background: #05070d; color: #fff; overflow: hidden; }
+.t-viewbar { position: absolute; left: 14px; right: 14px; top: 44px; display: flex; align-items: center; gap: 14px; }
+.t-viewbody { position: absolute; left: 0; right: 0; top: 96px; bottom: 96px; display: grid; align-content: center; justify-items: center; }
+.t-viewbody > svg:not(.i) { display: block; width: 360px; height: 300px; }
+.t-viewbody > .t-progress { width: 312px; margin: 26px 0 14px; background: rgb(255 255 255 / .3); }
+.t-viewbody > .t-progress > div { background: #fff; }
+.t-viewbody > .i { width: 34px; height: 34px; }
+.t-paper { width: 324px; height: 430px; padding: 32px 28px; border-radius: 4px; background: #fff; color: #14213d; }
+.t-paper-h { margin-bottom: 22px; font-size: calc(26px * var(--z)); font-weight: var(--w-bold); }
+.t-words { height: 8px; margin-bottom: 14px; border-radius: 2px; background: #c9d1e0; }
+.t-table { display: grid; grid-template-columns: 34px 110px 100px 100px; border-radius: 8px; overflow: hidden; background: #fff; color: #14213d; font-size: calc(15px * var(--z)); }
+.t-table > div { height: 44px; padding: 0 10px; display: flex; align-items: center; border: solid #dfe5ef; border-width: 0 1px 1px 0; }
+.t-table > :nth-child(-n+4), .t-table > :nth-child(4n+1) { justify-content: center; padding: 0; background: #eef2f8; color: #5a6781; }
+.t-table > :nth-child(n+5):nth-child(-n+8), .t-table > :nth-child(n+21) { font-weight: 600; }
+.t-table > :nth-child(4n+3):nth-child(n+6), .t-table > :nth-child(4n):nth-child(n+6) { justify-content: flex-end; }
+
+/* phone and computer */
+.t-laptop { position: absolute; padding: 10px; border-radius: 18px 18px 4px 4px; background: #05070d; box-shadow: 0 0 0 1.5px var(--slab-soft); }
+.t-window { position: relative; height: 100%; padding: 12px 16px; border-radius: 9px; background: var(--bg); color: var(--ink); overflow: hidden; }
+.t-window .t-row { color: var(--ink); }
+.t-window .t-row .i { color: var(--blue); }
+.t-base { position: absolute; width: 400px; height: 13px; border-radius: 3px 3px 13px 13px; background: var(--slab-soft); }
+.t-little { inset: auto; border-width: 6px; border-radius: 30px; }
+.t-little .t-screen { padding: 16px 12px; border-radius: 24px; }
+.t-little .t-h { font-size: calc(17px * var(--z)); }
+.t-mini { position: absolute; display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: calc(13px * var(--z)); font-weight: 600; white-space: nowrap; }
+.t-window .t-mini { padding: 0 16px; font-size: calc(15px * var(--z)); }
+.t-stage .t-mini .tile { width: 32px; height: 32px; border-radius: 9px; }
+.t-stage .t-mini .i { width: 18px; height: 18px; }
+.t-flying { inset: auto; width: 42px; height: 42px; border-radius: 12px; }
+.t-flying .i { width: 22px; height: 22px; }

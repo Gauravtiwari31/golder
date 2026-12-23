@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start screen is drawn before the page is there, so it needs the colours of ui/phone/looks.css too.
+     tests/test_phone_looks.py finds a difference.
+     Look.forest follows the phone (its dark version is in values-night), .auto too, but with pure black.
+     .light, .dark and .black are fixed. .still: without the opening animation. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Look.blue" parent="Golder"><item name="markBg">#f5f7fb</item><item name="markSlab">#14213d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#14213d</item></style>
+    <style name="Look.blue.light"><item name="markBg">#f5f7fb</item><item name="markSlab">#14213d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#14213d</item></style>
+    <style name="Look.blue.dark"><item name="markBg">#0e1526</item><item name="markSlab">#1f2b4d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#34436c</item></style>
+    <style name="Look.blue.black"><item name="markBg">#000000</item><item name="markSlab">#1f2b4d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#34436c</item></style>
+    <style name="Look.blue.auto" />
+    <style name="Look.blue.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.blue.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.blue.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.blue.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.blue.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.ocean" parent="Golder"><item name="markBg">#eefafb</item><item name="markSlab">#003d47</item><item name="markFill">#087687</item><item name="markLight">#6de8e7</item><item name="markEdge">#003d47</item></style>
+    <style name="Look.ocean.light"><item name="markBg">#eefafb</item><item name="markSlab">#003d47</item><item name="markFill">#087687</item><item name="markLight">#6de8e7</item><item name="markEdge">#003d47</item></style>
+    <style name="Look.ocean.dark"><item name="markBg">#051719</item><item name="markSlab">#09454f</item><item name="markFill">#087d8f</item><item name="markLight">#6de8e7</item><item name="markEdge">#21636f</item></style>
+    <style name="Look.ocean.black"><item name="markBg">#000000</item><item name="markSlab">#09454f</item><item name="markFill">#087d8f</item><item name="markLight">#6de8e7</item><item name="markEdge">#21636f</item></style>
+    <style name="Look.ocean.auto" />
+    <style name="Look.ocean.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.ocean.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.ocean.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.ocean.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.ocean.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.forest" parent="Golder"><item name="markBg">#f3f9f0</item><item name="markSlab">#17321e</item><item name="markFill">#2d6e35</item><item name="markLight">#c4e46d</item><item name="markEdge">#17321e</item></style>
+    <style name="Look.forest.light"><item name="markBg">#f3f9f0</item><item name="markSlab">#17321e</item><item name="markFill">#2d6e35</item><item name="markLight">#c4e46d</item><item name="markEdge">#17321e</item></style>
+    <style name="Look.forest.dark"><item name="markBg">#0e170a</item><item name="markSlab">#203a26</item><item name="markFill">#3f7f46</item><item name="markLight">#c4e46d</item><item name="markEdge">#38573e</item></style>
+    <style name="Look.forest.black"><item name="markBg">#000000</item><item name="markSlab">#203a26</item><item name="markFill">#3f7f46</item><item name="markLight">#c4e46d</item><item name="markEdge">#38573e</item></style>
+    <style name="Look.forest.auto" />
+    <style name="Look.forest.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.forest.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.forest.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.forest.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.forest.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.mint" parent="Golder"><item name="markBg">#ecfbf5</item><item name="markSlab">#015c41</item><item name="markFill">#058057</item><item name="markLight">#92fed1</item><item name="markEdge">#015c41</item></style>
+    <style name="Look.mint.light"><item name="markBg">#ecfbf5</item><item name="markSlab">#015c41</item><item name="markFill">#058057</item><item name="markLight">#92fed1</item><item name="markEdge">#015c41</item></style>
+    <style name="Look.mint.dark"><item name="markBg">#041811</item><item name="markSlab">#014933</item><item name="markFill">#038258</item><item name="markLight">#92fed1</item><item name="markEdge">#046a4c</item></style>
+    <style name="Look.mint.black"><item name="markBg">#000000</item><item name="markSlab">#014933</item><item name="markFill">#038258</item><item name="markLight">#92fed1</item><item name="markEdge">#046a4c</item></style>
+    <style name="Look.mint.auto" />
+    <style name="Look.mint.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.mint.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.mint.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.mint.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.mint.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.sunset" parent="Golder"><item name="markBg">#fef5f0</item><item name="markSlab">#441b30</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#441b30</item></style>
+    <style name="Look.sunset.light"><item name="markBg">#fef5f0</item><item name="markSlab">#441b30</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#441b30</item></style>
+    <style name="Look.sunset.dark"><item name="markBg">#1e1006</item><item name="markSlab">#4b2338</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#6d3c54</item></style>
+    <style name="Look.sunset.black"><item name="markBg">#000000</item><item name="markSlab">#4b2338</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#6d3c54</item></style>
+    <style name="Look.sunset.auto" />
+    <style name="Look.sunset.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.sunset.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.sunset.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.sunset.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.sunset.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.cherry" parent="Golder"><item name="markBg">#fcf5f6</item><item name="markSlab">#221718</item><item name="markFill">#c30839</item><item name="markLight">#fd959e</item><item name="markEdge">#221718</item></style>
+    <style name="Look.cherry.light"><item name="markBg">#fcf5f6</item><item name="markSlab">#221718</item><item name="markFill">#c30839</item><item name="markLight">#fd959e</item><item name="markEdge">#221718</item></style>
+    <style name="Look.cherry.dark"><item name="markBg">#1a1112</item><item name="markSlab">#302425</item><item name="markFill">#d72b49</item><item name="markLight">#fd959e</item><item name="markEdge">#4d3e3f</item></style>
+    <style name="Look.cherry.black"><item name="markBg">#000000</item><item name="markSlab">#302425</item><item name="markFill">#d72b49</item><item name="markLight">#fd959e</item><item name="markEdge">#4d3e3f</item></style>
+    <style name="Look.cherry.auto" />
+    <style name="Look.cherry.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.cherry.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.cherry.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.cherry.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.cherry.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.rose" parent="Golder"><item name="markBg">#fef4f8</item><item name="markSlab">#671c43</item><item name="markFill">#cb2c7d</item><item name="markLight">#febad9</item><item name="markEdge">#671c43</item></style>
+    <style name="Look.rose.light"><item name="markBg">#fef4f8</item><item name="markSlab">#671c43</item><item name="markFill">#cb2c7d</item><item name="markLight">#febad9</item><item name="markEdge">#671c43</item></style>
+    <style name="Look.rose.dark"><item name="markBg">#1e0e16</item><item name="markSlab">#651e43</item><item name="markFill">#cf2f80</item><item name="markLight">#febad9</item><item name="markEdge">#8b3661</item></style>
+    <style name="Look.rose.black"><item name="markBg">#000000</item><item name="markSlab">#651e43</item><item name="markFill">#cf2f80</item><item name="markLight">#febad9</item><item name="markEdge">#8b3661</item></style>
+    <style name="Look.rose.auto" />
+    <style name="Look.rose.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.rose.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.rose.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.rose.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.rose.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.plum" parent="Golder"><item name="markBg">#f9f5fe</item><item name="markSlab">#341a57</item><item name="markFill">#743dc1</item><item name="markLight">#d2b4fc</item><item name="markEdge">#341a57</item></style>
+    <style name="Look.plum.light"><item name="markBg">#f9f5fe</item><item name="markSlab">#341a57</item><item name="markFill">#743dc1</item><item name="markLight">#d2b4fc</item><item name="markEdge">#341a57</item></style>
+    <style name="Look.plum.dark"><item name="markBg">#16111d</item><item name="markSlab">#3b235d</item><item name="markFill">#8854d9</item><item name="markLight">#d2b4fc</item><item name="markEdge">#593d83</item></style>
+    <style name="Look.plum.black"><item name="markBg">#000000</item><item name="markSlab">#3b235d</item><item name="markFill">#8854d9</item><item name="markLight">#d2b4fc</item><item name="markEdge">#593d83</item></style>
+    <style name="Look.plum.auto" />
+    <style name="Look.plum.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.plum.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.plum.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.plum.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.plum.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.gold" parent="Golder"><item name="markBg">#fcf7e8</item><item name="markSlab">#2a2313</item><item name="markFill">#906600</item><item name="markLight">#ffd24e</item><item name="markEdge">#2a2313</item></style>
+    <style name="Look.gold.light"><item name="markBg">#fcf7e8</item><item name="markSlab">#2a2313</item><item name="markFill">#906600</item><item name="markLight">#ffd24e</item><item name="markEdge">#2a2313</item></style>
+    <style name="Look.gold.dark"><item name="markBg">#191304</item><item name="markSlab">#332a16</item><item name="markFill">#956a0a</item><item name="markLight">#ffd24e</item><item name="markEdge">#50452c</item></style>
+    <style name="Look.gold.black"><item name="markBg">#000000</item><item name="markSlab">#332a16</item><item name="markFill">#956a0a</item><item name="markLight">#ffd24e</item><item name="markEdge">#50452c</item></style>
+    <style name="Look.gold.auto" />
+    <style name="Look.gold.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.gold.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.gold.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.gold.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.gold.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.coffee" parent="Golder"><item name="markBg">#fef6ee</item><item name="markSlab">#412a1e</item><item name="markFill">#7d4e30</item><item name="markLight">#eabe94</item><item name="markEdge">#412a1e</item></style>
+    <style name="Look.coffee.light"><item name="markBg">#fef6ee</item><item name="markSlab">#412a1e</item><item name="markFill">#7d4e30</item><item name="markLight">#eabe94</item><item name="markEdge">#412a1e</item></style>
+    <style name="Look.coffee.dark"><item name="markBg">#1c1106</item><item name="markSlab">#483226</item><item name="markFill">#986748</item><item name="markLight">#eabe94</item><item name="markEdge">#684d3e</item></style>
+    <style name="Look.coffee.black"><item name="markBg">#000000</item><item name="markSlab">#483226</item><item name="markFill">#986748</item><item name="markLight">#eabe94</item><item name="markEdge">#684d3e</item></style>
+    <style name="Look.coffee.auto" />
+    <style name="Look.coffee.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.coffee.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.coffee.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.coffee.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.coffee.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.graphite" parent="Golder"><item name="markBg">#f7f7f8</item><item name="markSlab">#262628</item><item name="markFill">#46484c</item><item name="markLight">#d6d7da</item><item name="markEdge">#262628</item></style>
+    <style name="Look.graphite.light"><item name="markBg">#f7f7f8</item><item name="markSlab">#262628</item><item name="markFill">#46484c</item><item name="markLight">#d6d7da</item><item name="markEdge">#262628</item></style>
+    <style name="Look.graphite.dark"><item name="markBg">#131415</item><item name="markSlab">#2d2e30</item><item name="markFill">#707277</item><item name="markLight">#d6d7da</item><item name="markEdge">#48494b</item></style>
+    <style name="Look.graphite.black"><item name="markBg">#000000</item><item name="markSlab">#2d2e30</item><item name="markFill">#707277</item><item name="markLight">#d6d7da</item><item name="markEdge">#48494b</item></style>
+    <style name="Look.graphite.auto" />
+    <style name="Look.graphite.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.graphite.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.graphite.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.graphite.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.graphite.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.midnight" parent="Golder"><item name="markBg">#f2f8fe</item><item name="markSlab">#070e21</item><item name="markFill">#233e7c</item><item name="markLight">#abeeff</item><item name="markEdge">#070e21</item></style>
+    <style name="Look.midnight.light"><item name="markBg">#f2f8fe</item><item name="markSlab">#070e21</item><item name="markFill">#233e7c</item><item name="markLight">#abeeff</item><item name="markEdge">#070e21</item></style>
+    <style name="Look.midnight.dark"><item name="markBg">#030910</item><item name="markSlab">#1f273b</item><item name="markFill">#5271b3</item><item name="markLight">#abeeff</item><item name="markEdge">#37425a</item></style>
+    <style name="Look.midnight.black"><item name="markBg">#000000</item><item name="markSlab">#1f273b</item><item name="markFill">#5271b3</item><item name="markLight">#abeeff</item><item name="markEdge">#37425a</item></style>
+    <style name="Look.midnight.auto" />
+    <style name="Look.midnight.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.midnight.light.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.midnight.dark.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.midnight.black.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+    <style name="Look.midnight.auto.still"><item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/start_mark</item></style>
+</resources>

@@ -6,7 +6,7 @@ It works on Windows (as a drive letter, such as `T:`), on macOS (as a folder, `~
 
 **[Download for Windows (Golder.exe)](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.exe)** · **[Download for Android (Golder.apk)](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk)** · **[Install on macOS](SETUP.md#2b-install-on-macos)** · **[Setup guide](SETUP.md)**
 
-<img src="docs/app.jpg" alt="The Golder window showing a mounted drive, one upload in progress and the settings" width="330"> <img src="docs/android.jpg" alt="The Golder Android app showing a folder and two files" width="250">
+<img src="docs/app.jpg" alt="The Golder window showing a mounted drive, one upload in progress and the settings" width="330"> <img src="docs/android.jpg" alt="The Golder Android app showing two folders, a table, a photo and a video" width="250">
 
 *The apps with demo data: macOS layout and Android.*
 
@@ -52,7 +52,7 @@ bash install-mac.sh
 - **Telegram sets the rules.** It can slow down heavy uploads, limit accounts or change its terms. Use an established account, not a brand new one.
 - **Do not store files that change constantly,** such as databases or active project folders. Every save is a new upload.
 
-Golder is an unofficial project and is not affiliated with Telegram.
+Golder uses the Telegram API. It is an unofficial project and is not affiliated with Telegram. The [privacy policy](PRIVACY.md) lists what goes to Telegram and what stays on your device.
 
 ## How it works
 

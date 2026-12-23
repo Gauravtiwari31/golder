@@ -2,20 +2,24 @@ package app.golder;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -29,25 +33,31 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.chaquo.python.PyObject;
-import com.chaquo.python.Python;
-import com.chaquo.python.android.AndroidPlatform;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /** One WebView showing the page that phone.py serves on this phone only. */
 public class MainActivity extends ComponentActivity {
     static MainActivity current;
-    private static Native bridge;
     private FrameLayout root;
+    private Opening opening;
     private WebView page;
-    private String home;
+    private String home;                // the page's address, null while Python starts
+    private float top, bottom;          // the status bar and the gesture bar, in the page's pixels
     private String folder = "/";
-    private final List<Uri> shared = new ArrayList<>();
+    private final List<Runnable> later = new ArrayList<>();
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenMultipleDocuments(), uris -> add(uris, folder, true));
+    private final OnBackPressedCallback back = new OnBackPressedCallback(Build.VERSION.SDK_INT < 31) {
+        @Override
+        public void handleOnBackPressed() {
+            if (home == null || Lock.it.locked()) moveTaskToBack(true);
+            else page.evaluateJavascript("window.golderBack ? golderBack() : false", r -> {
+                if (!"true".equals(r)) moveTaskToBack(true);
+            });
+        }
+    };
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> { });
 
@@ -56,31 +66,41 @@ public class MainActivity extends ComponentActivity {
         super.onCreate(state);
         current = this;
         if (state != null) folder = state.getString("folder", "/");
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0)        // the test build, for long tests
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         root = new FrameLayout(this);
-        root.addView(new ProgressBar(this), new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        opening = new Opening(this);
+        root.addView(opening);
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setOnExitAnimationListener(start -> {
+            var began = start.getIconAnimationStart();          // the arrow may finish landing
+            var takes = start.getIconAnimationDuration();
+            long left = began == null || takes == null ? 0 : began.plus(takes).toEpochMilli() - System.currentTimeMillis();
+            start.postDelayed(() -> {
+                opening.run();
+                start.remove();
+                colors();                                       // Android forgets the colour of the status bar here
+            }, Math.max(0, Math.min(left, 500)));
+        });
+        else opening.run();
+        float dp = getResources().getDisplayMetrics().density;
         colors();
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, in) -> {
-            Insets i = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            v.setPadding(i.left, i.top, i.right, i.bottom);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, in) -> {        // the page fills the space behind the bars
+            Insets b = in.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            Insets k = in.getInsets(WindowInsetsCompat.Type.ime());
+            v.setPadding(b.left, 0, b.right, k.bottom);
+            top = b.top / dp;
+            bottom = (k.bottom > 0 ? 0 : b.bottom) / dp;
+            tellInsets();
             return WindowInsetsCompat.CONSUMED;
         });
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (page == null) moveTaskToBack(true);
-                else page.evaluateJavascript("window.golderBack ? golderBack() : false", r -> {
-                    if (!"true".equals(r)) moveTaskToBack(true);
-                });
-            }
-        });
+        root.post(this::makePage);
+        getOnBackPressedDispatcher().addCallback(this, back);
         if (state == null) receive(getIntent());
         new Thread(() -> {
             try {
-                if (!Python.isStarted()) Python.start(new AndroidPlatform(getApplicationContext()));
-                if (bridge == null) bridge = new Native(this);
-                String url = phone().callAttr("start", getFilesDir().getPath(), getCacheDir().getPath(), bridge).toString();
+                String url = Native.start(this);
                 runOnUiThread(() -> show(url));
             } catch (Throwable e) {
                 Log.e("golder", "start", e);
@@ -88,6 +108,8 @@ public class MainActivity extends ComponentActivity {
                     TextView t = new TextView(this);
                     t.setPadding(48, 48, 48, 48);
                     t.setText("Golder could not start.\n\n" + e.getMessage());
+                    t.setTextColor(Look.ink(this));
+                    t.setGravity(Gravity.CENTER);
                     root.removeAllViews();
                     root.addView(t);
                 });
@@ -95,18 +117,31 @@ public class MainActivity extends ComponentActivity {
         }).start();
     }
 
-    private static PyObject phone() {
-        return Python.getInstance().getModule("tgvault.phone");
+    void canGoBack(boolean on) {
+        back.setEnabled(on || Build.VERSION.SDK_INT < 31);      // older versions would close the page
     }
 
-    private void colors() {
-        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        root.setBackgroundColor(dark ? 0xFF17203A : Color.WHITE);
+    void colors() {
+        boolean dark = Look.dark(this);
+        int color = Look.color(this, "bg");
+        root.setBackgroundColor(color);
+        getWindow().setBackgroundDrawable(new ColorDrawable(color));
         getWindow().setStatusBarColor(Color.TRANSPARENT);
         getWindow().setNavigationBarColor(Color.TRANSPARENT);
         var bars = WindowCompat.getInsetsController(getWindow(), root);
         bars.setAppearanceLightStatusBars(!dark);
         bars.setAppearanceLightNavigationBars(!dark);
+        if (Build.VERSION.SDK_INT >= 31) getSplashScreen().setSplashScreenTheme(Look.style(this));      // for the next start
+        Media.paint(this);
+    }
+
+    private void tellInsets() {
+        if (home != null) page.evaluateJavascript("window.golderInsets && golderInsets(" + top + "," + bottom + ")", null);
+    }
+
+    /** The page shows what has changed now, not up to a second later. */
+    void refresh() {
+        if (home != null) page.evaluateJavascript("window.refresh && refresh()", null);
     }
 
     @Override
@@ -115,16 +150,35 @@ public class MainActivity extends ComponentActivity {
         colors();
     }
 
-    private void show(String url) {
-        if (isDestroyed()) return;
-        home = url;
+    /** Made while Python starts, because the first WebView of an app takes a while. */
+    private void makePage() {
+        if (page != null || isDestroyed()) return;
         page = new WebView(this);
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setAllowFileAccess(false);
         page.getSettings().setAllowContentAccess(false);
         page.setBackgroundColor(Color.TRANSPARENT);
         page.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        page.setVerticalScrollBarEnabled(false);                    // long lists have a handle of their own
+        // Otherwise password managers offer to keep the passphrase, and one wrong tap puts the key to all files online.
+        page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         page.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageCommitVisible(WebView v, String url) {        // it shows the same mark in the same place
+                v.postVisualStateCallback(0, new WebView.VisualStateCallback() {
+                    @Override
+                    public void onComplete(long id) {
+                        Log.i("golder", "start: page after " + (SystemClock.uptimeMillis() - Process.getStartUptimeMillis()) + " ms");
+                        root.removeView(opening);
+                    }
+                });
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                tellInsets();
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (r.getUrl().toString().startsWith(home)) return false;
@@ -138,29 +192,40 @@ public class MainActivity extends ComponentActivity {
 
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-                root.removeAllViews();
+                root.removeView(v);
                 v.destroy();
-                show(home);
+                page = null;
+                makePage();
+                if (home != null) show(home);
                 return true;
             }
         });
-        root.removeAllViews();
-        root.addView(page, new FrameLayout.LayoutParams(-1, -1));
-        page.loadUrl(url);
-        if (!shared.isEmpty()) {
-            List<Uri> now = new ArrayList<>(shared);
-            shared.clear();
-            add(now, "/", false);
-        }
+        root.addView(page, 0, new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    private void show(String url) {
+        if (isDestroyed()) return;
+        makePage();
+        home = url;
+        page.loadUrl(url + "?top=" + top + "&bottom=" + bottom + "&light=" + opening.run());
+        Native.tell("opened_again");
+        List<Runnable> now = new ArrayList<>(later);
+        later.clear();
+        now.forEach(Runnable::run);
     }
 
     void pick(String where) {
         folder = where;
+        Lock.it.picking();
         picker.launch(new String[]{"*/*"});
     }
 
     private void add(List<Uri> uris, String where, boolean keep) {
         if (uris.isEmpty()) return;
+        if (home == null) {                         // Python is not running yet, for example because Android stopped
+            later.add(() -> add(uris, where, keep));        // the app while the file picker was open
+            return;
+        }
         if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS);
         List<String> kept = new ArrayList<>(), once = new ArrayList<>();
         for (Uri u : uris) {
@@ -174,8 +239,8 @@ public class MainActivity extends ComponentActivity {
             (ok ? kept : once).add(u.toString());
         }
         new Thread(() -> {
-            if (!kept.isEmpty()) phone().callAttr("picked", String.join("\n", kept), where, true);
-            if (!once.isEmpty()) phone().callAttr("picked", String.join("\n", once), where, false);
+            if (!kept.isEmpty()) Native.phone().callAttr("picked", String.join("\n", kept), where, true);
+            if (!once.isEmpty()) Native.phone().callAttr("picked", String.join("\n", once), where, false);
         }).start();
     }
 
@@ -191,14 +256,20 @@ public class MainActivity extends ComponentActivity {
             if (many != null) uris.addAll(many);
         } else return;
         Toast.makeText(this, uris.isEmpty() ? "Golder can only upload files." : "Added to uploads", Toast.LENGTH_SHORT).show();
-        if (page == null) shared.addAll(uris);
-        else add(uris, "/", false);
+        add(uris, "/", false);
     }
 
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         receive(i);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        TransferService.seen(this);
+        Native.tell("opened_again");
     }
 
     @Override

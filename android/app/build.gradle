@@ -3,13 +3,16 @@ plugins {
     id "com.chaquo.python"
 }
 
+// gradle -Pplay leaves the hidden game out: Google Play does not allow hidden features.
+def game = !project.hasProperty("play")
+
 // The same engine as on the computer, plus the pretend Telegram account in the test build only.
 // Not inside build/: these copies are made before tasks run, so `gradle clean` would delete them again.
 def engine = file(".engine")
 ant.sync(todir: "$engine/main/tgvault") {
-    fileset(dir: file("../../tgvault"), excludes: "**/__pycache__/**,windows.py,winsec.py,mac.py,keeper.py,shell.py,cli.py,fullmode.py,__main__.py,ui/icon.ico")
+    fileset(dir: file("../../tgvault"), excludes: "**/__pycache__/**,windows.py,winsec.py,mac.py,keeper.py,shell.py,cli.py,fullmode.py,__main__.py,ui/icon.ico" + (game ? "" : ",ui/phone/game.js"))
 }
-ant.sync(todir: "$engine/debug") { fileset(dir: file("../../tests"), includes: "fakes.py,fake_app.py") }
+ant.sync(todir: "$engine/debug") { fileset(dir: file("../../tests"), includes: "fakes.py,fake_app.py,fake_phone.py") }
 
 // The signing key lives outside the repository. Without it only the test build can be made.
 def keyFile = file(System.getenv("GOLDER_SIGNING") ?: "../../../android-signing/signing.properties")
@@ -22,9 +25,9 @@ android {
     defaultConfig {
         applicationId "app.golder"
         minSdk 29
-        targetSdk 35
-        versionCode 3
-        versionName "0.2.0"
+        targetSdk 36            // Google Play's minimum since 31 August 2026
+        versionCode 4
+        versionName "0.3.0"
         // gradle -Pemulator builds for the emulator too
         ndk { abiFilters(*(project.hasProperty("emulator") ? ["arm64-v8a", "x86_64"] : ["arm64-v8a"])) }
     }
@@ -42,13 +45,16 @@ android {
             if (keyFile.exists()) signingConfig signingConfigs.release
         }
     }
+    if (game) sourceSets {
+        [debug, release].each { it.java.srcDir "src/game/java"; it.manifest.srcFile "src/game/AndroidManifest.xml" }
+    }
     compileOptions { sourceCompatibility 17; targetCompatibility 17 }
 }
 
 chaquopy {
     defaultConfig {
-        version "3.12"
-        buildPython System.getenv("GOLDER_PYTHON") ?: "../../.venv/Scripts/python.exe"
+        version "3.13"          // the first one whose libraries all work on phones with 16 KB memory pages
+        if (System.getenv("GOLDER_PYTHON")) buildPython System.getenv("GOLDER_PYTHON")
         pip {
             install "wheels/pyaes-1.6.1-py3-none-any.whl"      // published as source only
             install "telethon==1.46.0"
@@ -56,6 +62,9 @@ chaquopy {
             install "aiohttp==3.10.10"
             install "TgCrypto==1.2.5"
             install "segno==1.6.6"
+            install "openpyxl==3.1.5"           // spreadsheets
+            install "et-xmlfile==2.0.0"         // openpyxl needs it
+            install "xlrd==2.0.2"               // spreadsheets from before 2007
         }
     }
     sourceSets {
@@ -67,4 +76,6 @@ chaquopy {
 dependencies {
     implementation "androidx.activity:activity:1.10.1"
     implementation "androidx.core:core:1.16.0"
+    implementation "androidx.media3:media3-exoplayer:1.11.2"
+    implementation "androidx.media3:media3-ui:1.11.2"
 }

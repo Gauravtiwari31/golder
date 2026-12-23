@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark, 1 unit = 2 dp, in the middle. Its colours come from the look, see looks.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="144" android:viewportHeight="144">
+    <group android:translateX="18" android:translateY="18.5">
+        <group>
+            <clip-path android:pathData="M0,0 H108 V70 H0 Z" />
+            <group android:name="arrow">
+                <path android:fillColor="?attr/markFill" android:pathData="M54,30 L70,47 H60 V60 H48 V47 H38 Z" />
+            </group>
+        </group>
+        <group android:name="drive">
+            <path android:name="slab" android:fillColor="?attr/markSlab" android:strokeColor="?attr/markEdge" android:strokeWidth="0.5" android:pathData="M36,64 H72 A4,4 0 0 1 76,68 V73 A4,4 0 0 1 72,77 H36 A4,4 0 0 1 32,73 V68 A4,4 0 0 1 36,64 Z" />
+            <group android:name="light">
+                <path android:name="lamp" android:fillColor="?attr/markLight" android:pathData="M69,68.3 A2.2,2.2 0 1 0 69.01,68.3 Z" />
+            </group>
+        </group>
+    </group>
+</vector>

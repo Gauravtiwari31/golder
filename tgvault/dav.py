@@ -10,6 +10,7 @@ import mimetypes
 import time
 import unicodedata
 import uuid
+from collections import Counter
 from datetime import datetime, timezone
 from email.utils import formatdate, parsedate_to_datetime
 from urllib.parse import quote, unquote, urlsplit
@@ -27,6 +28,7 @@ ALLOW = "OPTIONS, GET, HEAD, PUT, DELETE, MKCOL, MOVE, COPY, PROPFIND, PROPPATCH
 DAV_HEADERS = {"DAV": "1, 2", "MS-Author-Via": "DAV", "Allow": ALLOW}
 WRITE_SLICE = 256 * 1024
 LOCK_SECONDS = 3600
+CLEANUP_SECONDS = 30        # a DELETE this soon after a failed PUT is the client cleaning up, see do_delete
 # Telegram publishes no total limit, but a drive must show one. (Windows ignores this in basic mode and
 # shows the size of C:, which is one reason the app asks for full mode first.)
 SHOWN_SIZE = 2**50
@@ -59,8 +61,31 @@ class DavServer:
         self.get_vault, self.get_limit = get_vault, get_limit
         self.prefix = prefix.rstrip("/")            # e.g. /d/<token>/Golder
         self.locks: dict[str, tuple[str, float]] = {}   # path -> (token, expires)
+        self.putting: Counter[str] = Counter()          # uploads that run now
+        self.put_failed: dict[str, float] = {}          # path -> when
 
     async def handle(self, request: web.Request) -> web.StreamResponse:
+        if request.method != "PUT":
+            return await self.answer(request)
+        key, status = self.put_key(request), 500
+        self.putting[key] += 1
+        try:
+            resp = await self.answer(request)
+            status = resp.status
+            return resp
+        finally:                                        # also when the upload is cancelled
+            self.putting[key] -= 1
+            self.putting += Counter()                   # forget the zeros
+            now = time.monotonic()
+            self.put_failed = {p: t for p, t in self.put_failed.items() if p != key and now - t < CLEANUP_SECONDS}
+            if status >= 400:
+                self.put_failed[key] = now
+
+    @staticmethod
+    def put_key(request: web.Request) -> str:
+        return unicodedata.normalize("NFC", unquote(request.rel_url.raw_path))
+
+    async def answer(self, request: web.Request) -> web.StreamResponse:
         if request.method == "OPTIONS":
             return web.Response(headers=DAV_HEADERS)
         method = getattr(self, "do_" + request.method.lower(), None)
@@ -230,6 +255,13 @@ class DavServer:
     async def do_delete(self, request, v: DriveVault, path):
         if v.stat(path) is None:
             return web.Response(status=404)
+        # rclone sends DELETE after every PUT that failed, to remove a half-written file. Here nothing is ever
+        # half-written: what it would delete is the older version. An error is right for a real delete too: the
+        # user sees it and can try again.
+        key = self.put_key(request)
+        failed = time.monotonic() - self.put_failed.get(key, float("-inf")) < CLEANUP_SECONDS
+        if v.index.latest(path) and (key in self.putting or failed):
+            raise VaultError("the upload of a newer version did not finish, so the older version is kept")
         await v.remove(path)
         self.locks.pop(path, None)
         return web.Response(status=204)

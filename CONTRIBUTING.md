@@ -118,7 +118,7 @@ Write commit messages in the imperative, such as "Show storage used on the phone
 
 ## Android
 
-You need JDK 17 or newer, Gradle 9.9 and the Android SDK (platform 36). Point `android/local.properties` at the SDK (`sdk.dir=...`), then run in `android/`:
+You need JDK 17 or newer, Gradle 9.9, the Android SDK (platform 36) and Python 3.13. If Gradle does not find Python, set `GOLDER_PYTHON` to its full path. Point `android/local.properties` at the SDK (`sdk.dir=...`), then run in `android/`:
 
 ```bash
 gradle assembleDebug -Pemulator
@@ -132,9 +132,9 @@ Release builds need the signing key, which only the maintainer has.
 
 1. Raise the version in `pyproject.toml`, `tgvault/session.py`, `install-mac.sh` and `android/app/build.gradle` (`versionName`, and `versionCode` +1).
 2. Run the tests and the `check_*` scripts.
-3. Build `dist\Golder.exe` with `build-exe.ps1` and the APK with `gradle clean assembleRelease`, then run `android/check_apk.py` on the APK.
+3. Build `dist\Golder.exe` with `build-exe.ps1` and the APK with `gradle clean assembleRelease` and the Google Play bundle with `gradle -Pplay bundleRelease`, then run `android/check_apk.py` on both.
 4. Test the exact files you will upload.
-5. Attach both to one GitHub release, so the `releases/latest/download/...` links keep working.
+5. Attach the `.exe` and the APK to one GitHub release, so the `releases/latest/download/...` links keep working.
 
 ## Be kind
 

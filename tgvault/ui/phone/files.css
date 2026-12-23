@@ -1,0 +1,125 @@
+/* ---- The bar ---- */
+#folder { padding-left: 0; }
+#search { flex: 1; min-width: 0; height: 44px; min-height: 44px; border-radius: var(--round); padding: 0 var(--s4); background: var(--card); }
+#search::-webkit-search-cancel-button { width: 24px; height: 24px; }
+
+/* ---- Above the list ---- */
+#quick { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s2); }
+#quick button { flex: 1 1 auto; overflow-wrap: normal; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 4px; border: 0; background: var(--card); box-shadow: var(--e1); font-size: var(--f2); }
+#quick .i { width: 20px; height: 20px; color: var(--blue); }
+#kinds { display: flex; gap: var(--s2); margin: 0 calc(-1 * var(--gutter)); padding: 4px var(--gutter); overflow-x: auto; overscroll-behavior-x: contain; }
+#kinds .chip { position: relative; }
+#kinds .chip::after { content: ""; position: absolute; inset: -4px 0; }
+#scope { margin: var(--s2) 0 0; }
+#scope button { min-height: var(--touch); }
+#tools { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: var(--touch); }
+#order { display: flex; align-items: center; gap: 6px; padding-left: 0; color: var(--ink); font-size: var(--f2); }
+#order .i { width: 20px; height: 20px; color: var(--blue); }
+#count { text-align: right; }
+
+/* ---- The list ---- Rows are placed by filelist.js, which also measures how high they are. */
+.long { position: relative; margin: 0 calc(-1 * var(--gutter)); overflow-anchor: none; contain: layout style; -webkit-user-select: none; user-select: none; }
+.long.cells { margin: 0; }
+.long > * { position: absolute; }
+.long .sample, .probe { visibility: hidden; }
+.probe { position: absolute; top: 0; }
+.long .tile { position: relative; }
+.long .tile > * { grid-area: 1 / 1; }
+.long .tile img { position: absolute; inset: 0; animation: seen var(--mid) var(--out); -webkit-touch-callout: none; pointer-events: none; }
+@keyframes seen { from { opacity: 0; } }
+.file { left: 0; right: 0; display: flex; align-items: center; }
+.file:not(.sample) { contain: strict; }             /* its height is set: a new row does not make the others be measured again */
+.file .item:focus-visible { outline-offset: -3px; }
+.file .item { flex: 1; min-width: 0; min-height: 68px; padding: 6px 0 6px var(--gutter); touch-action: pan-y; }
+.file .text > :first-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; }
+.file small { display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; }
+.file small span { overflow: hidden; text-overflow: ellipsis; }
+.dense { --tile: 36px; }
+.dense .item { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+.dense .text > :first-child { -webkit-line-clamp: 1; word-break: break-all; }
+.long small .i { width: 14px; height: 14px; color: var(--blue); }
+.file .more { margin-right: 4px; color: var(--soft); align-self: stretch; height: auto; border-radius: var(--r3); }
+.cell { width: var(--cell); padding: 0; border: 0; border-radius: var(--r2); background: none; color: inherit; display: flex; flex-direction: column; text-align: center; font-size: var(--f2); font-weight: var(--w-mid); touch-action: pan-y; }
+.cell:active:not(:disabled) { background: none; }
+.cell .tile { width: 100%; height: var(--cell); border-radius: var(--r2); }
+.cell .tile > .i { width: 34%; height: 34%; }
+.cell .tile[data-kind=folder] { background: var(--tint); color: var(--blue); }
+#photo-list .tile { border-radius: var(--r1); }
+.cell .name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.35; margin: 4px 2px 0; }
+.badge { position: absolute; right: 5px; bottom: 5px; width: 22px; height: 22px; border-radius: 50%; background: var(--slab); color: var(--slab-ink); display: grid; place-items: center; }
+.badge .i { width: 13px; height: 13px; }
+.tile:not(:has(img)) .badge { display: none; }        /* the symbol already says that it is a video */
+.item .badge { right: 2px; bottom: 2px; width: 16px; height: 16px; }
+.item .badge .i { width: 10px; height: 10px; }
+.tile .star.star { display: grid; right: auto; left: 5px; }
+.group { left: 0; right: 0; margin: 0; padding: 18px var(--gutter) 8px; color: var(--ink); font-size: var(--f3); }
+.cells .group { padding-left: 2px; padding-right: 2px; }
+.group { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.group small { font-weight: 400; flex: none; }
+.flash::after { content: ""; position: absolute; inset: 0; border-radius: var(--r2); background: var(--blue); opacity: 0; animation: flash 1.2s ease-out; pointer-events: none; }
+@keyframes flash { 15% { opacity: .22; } }
+
+/* ---- Selecting ---- */
+.tick { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--slab-ink); background: var(--shade); box-shadow: 0 0 0 1px var(--shade); color: transparent; }
+.tick .i { width: 16px; height: 16px; }
+.item .tick { left: calc(var(--gutter) + var(--tile) - 15px); bottom: 6px; }
+.cell .tick { right: 6px; top: 6px; }
+.file:not(.on) .tick { background: var(--card); border-color: var(--soft); box-shadow: none; }
+.on .tick { background: var(--fill); color: var(--fill-ink, #fff); }
+.file.on { background: var(--tint); }
+.cell .tile { transition: transform var(--mid) var(--out); }
+.on .cell .tile { transform: scale(.88); }
+body:not([data-mode=select]) .tick { display: none; }
+body[data-mode=select] .more { visibility: hidden; }
+#picked-bar { position: fixed; inset: var(--strip, 0px) 0 auto var(--nav-left); z-index: calc(var(--z-bar) + 2); margin: 0; }
+#picked-bar h1 { font-size: var(--f4); }
+#picked-bar small { font-weight: 400; letter-spacing: 0; }
+
+/* ---- Moving and deleting ---- */
+#work { position: fixed; z-index: var(--z-nav); inset: auto 12px calc(var(--nav, 64px) + 20px) calc(12px + var(--nav-left)); max-width: 520px; margin: 0 auto; padding: 8px 8px 8px var(--s4); border-radius: var(--r3); display: flex; align-items: center; gap: var(--s2); box-shadow: var(--e2); font-size: 14px; }
+#work div { flex: 1; }
+#work progress { background: var(--slab-line); }
+#work progress::-webkit-progress-bar { background: var(--slab-line); }
+#work progress::-webkit-progress-value { background: var(--light); }
+#work .plain { color: var(--light); }
+#pull { position: fixed; z-index: var(--z-bar); top: calc(var(--strip, 0px) + var(--bar-h) + var(--bar-top, 0px)); left: var(--nav-left); right: 0; display: grid; place-items: center; height: 0; opacity: 0; pointer-events: none; }
+#pull.wait { transition: transform var(--mid) var(--out), opacity var(--mid); }
+#pull:not(.wait) .spin::after { animation-play-state: paused; }
+
+#rail { position: fixed; z-index: var(--z-bar); top: 0; right: 0; width: 28px; height: 64px; touch-action: none; }
+#rail i { position: absolute; right: 4px; top: 10px; width: 5px; height: 44px; border-radius: 3px; background: var(--soft); opacity: .55; transition: width var(--fast) var(--out), opacity var(--fast); }
+#rail.held i { width: 9px; border-radius: 5px; background: var(--fill); opacity: 1; }
+#rail span { position: absolute; right: 34px; top: 12px; min-width: 40px; padding: 8px 14px; border-radius: var(--round); background: var(--slab); color: var(--slab-ink); box-shadow: var(--e2); font-size: 14px; font-weight: 600; text-align: center; white-space: nowrap; max-width: 62vw; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: scale(.8); transform-origin: right; transition: transform var(--fast) var(--out), opacity var(--fast); }
+#rail.held span { opacity: 1; transform: none; }
+
+/* ---- Sheets ---- */
+.sheet-top { display: flex; align-items: center; gap: 14px; padding: 0 var(--s1) var(--s2); }
+.sheet-top b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.3; }
+.sheet-top .tile { position: relative; }
+.sheet-top .tile img { position: absolute; inset: 0; }
+.sheet .choice.danger > .i, .sheet .choice.danger { color: var(--bad); }
+.sheet #sheet-do .choice > .i:last-child { opacity: 1; }
+#orders-list { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s3); padding: var(--s3) var(--s1) var(--s2); }
+#orders-list > div { display: contents; }
+#orders-list b { font-weight: var(--w-mid); white-space: nowrap; }
+#orders-list .seg button { min-height: var(--touch); }
+.mover-at { display: flex; align-items: center; gap: var(--s1); margin: var(--s1) -8px; font-weight: 600; }
+.mover-at span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mover-at #mover-up[hidden] + span { padding-left: 12px; }
+#mover-list { height: min(46dvh, 380px); overflow-y: auto; overscroll-behavior: contain; margin: 0 calc(-1 * var(--s4)); border-block: 1px solid var(--line); touch-action: pan-y; }
+#mover-list .item:disabled { opacity: .45; }
+#mover-list .empty { padding: var(--s8) var(--s6); }
+#clash p { white-space: pre-line; }
+#months-list { display: grid; gap: var(--s2); padding: 0 var(--s1); }
+#months-list h2 { margin: var(--s3) 0 0; }
+#months-list div { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--s2); }
+#months-list button { padding: 0; border: 0; background: var(--press); font-size: var(--f2); }
+
+/* ---- Storage ---- */
+#space .total { margin: 0 0 var(--s3); color: var(--soft); }
+#space .total b { display: block; color: var(--ink); font-size: var(--f6); letter-spacing: var(--tight); line-height: 1.2; }
+#space .parts { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; margin-bottom: var(--s4); background: var(--press); }
+#space .parts i { min-width: 3px; background: var(--of); }
+#space .item .dot { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--of); }
+[data-of=photo] { --of: var(--t-photo); } [data-of=video] { --of: var(--t-video); } [data-of=audio] { --of: var(--t-audio); }
+[data-of=document] { --of: var(--t-doc); } [data-of=archive] { --of: var(--t-zip); } [data-of=other] { --of: var(--t-file); }

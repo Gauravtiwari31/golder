@@ -1,0 +1,23 @@
+/* Activity: one row per transfer. The bar grows by scaling, so that nothing else has to move. */
+#jobs-sum { margin: 0 var(--s1) var(--s3); font-variant-numeric: tabular-nums; }
+#jobs-hold { margin-bottom: var(--s2); background: var(--warn-bg); }
+#jobs-hold .item > .i { color: var(--warn); }
+.jobs-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin: var(--s3) 0 0; min-height: var(--touch); }
+.jobs-head h2 { margin: 0 var(--s1); }
+.jobs-list { list-style: none; margin: 0; padding: 0; }
+.job { cursor: default; }
+.job:active { background: none; }
+.job[role=button]:active { background: var(--press); }
+.job .text > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job small { font-variant-numeric: tabular-nums; }
+.job.failed small { color: var(--bad); }
+.job .icon { color: var(--soft); margin: 0 -10px 0 -6px; }
+.job .icon + .icon { margin-left: 0; }
+.job .icon .i { width: 22px; height: 22px; }
+.job-bar { display: none; height: 4px; margin-top: 7px; border-radius: 2px; background: var(--press); overflow: hidden; }
+.job-bar i { display: block; height: 100%; border-radius: 2px; background: var(--fill); transform-origin: left; transition: transform 1s linear; }
+.job.running .job-bar, .job.paused.begun .job-bar { display: block; }
+.job.held .job-bar i, .job.paused .job-bar i { background: var(--soft); }
+.job.unsized .job-bar i { width: 30%; animation: job-run 1.4s ease-in-out infinite alternate; }
+@keyframes job-run { from { transform: translateX(-20%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .job.unsized .job-bar i { animation: none; } }

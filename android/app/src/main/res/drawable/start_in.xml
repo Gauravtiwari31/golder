@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's start screen: the drive slides in, the arrow rises from behind it. Ends as start_mark. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+<vector android:width="288dp" android:height="288dp" android:viewportWidth="144" android:viewportHeight="144">
+    <group android:translateX="18" android:translateY="18.5">
+        <group>
+            <clip-path android:pathData="M0,0 H108 V70 H0 Z" />
+            <group android:name="arrow" android:translateY="32">
+                <path android:fillColor="?attr/markFill" android:pathData="M54,30 L70,47 H60 V60 H48 V47 H38 Z" />
+            </group>
+        </group>
+        <group android:name="drive" android:translateY="14">
+            <path android:name="slab" android:fillAlpha="0" android:strokeAlpha="0" android:fillColor="?attr/markSlab" android:strokeColor="?attr/markEdge" android:strokeWidth="0.5" android:pathData="M36,64 H72 A4,4 0 0 1 76,68 V73 A4,4 0 0 1 72,77 H36 A4,4 0 0 1 32,73 V68 A4,4 0 0 1 36,64 Z" />
+            <group android:name="light">
+                <path android:name="lamp" android:fillAlpha="0" android:fillColor="?attr/markLight" android:pathData="M69,68.3 A2.2,2.2 0 1 0 69.01,68.3 Z" />
+            </group>
+        </group>
+    </group>
+</vector>
+    </aapt:attr>
+    <target android:name="drive"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="translateY" android:valueFrom="14" android:valueTo="0" android:valueType="floatType" android:duration="260">
+            <aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.2" android:controlY1="0.8" android:controlX2="0.2" android:controlY2="1" /></aapt:attr>
+        </objectAnimator>
+    </aapt:attr></target>
+    <target android:name="slab"><aapt:attr name="android:animation">
+        <set>
+        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="120">
+            <aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.33" android:controlY1="0.33" android:controlX2="0.67" android:controlY2="0.67" /></aapt:attr>
+        </objectAnimator>
+        <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="120">
+            <aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.33" android:controlY1="0.33" android:controlX2="0.67" android:controlY2="0.67" /></aapt:attr>
+        </objectAnimator>
+        </set>
+    </aapt:attr></target>
+    <target android:name="lamp"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:duration="120">
+            <aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.33" android:controlY1="0.33" android:controlX2="0.67" android:controlY2="0.67" /></aapt:attr>
+        </objectAnimator>
+    </aapt:attr></target>
+    <target android:name="arrow"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="translateY" android:valueFrom="32" android:valueTo="0" android:valueType="floatType" android:duration="360" android:startOffset="120">
+            <aapt:attr name="android:interpolator"><pathInterpolator android:controlX1="0.3" android:controlY1="1.35" android:controlX2="0.5" android:controlY2="1" /></aapt:attr>
+        </objectAnimator>
+    </aapt:attr></target>
+</animated-vector>

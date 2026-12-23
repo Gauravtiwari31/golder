@@ -1,0 +1,108 @@
+/* The look of the phone app: colours, sizes and timing. Change them here, use them everywhere.
+   The idea behind it is Golder's mark, an arrow over a drive: the bar at the bottom is the drive, the upload
+   button is the arrow above it, and its small light shows where you are. */
+
+/* ---- Colours ---- --bg, --card, --ink, --soft, --line, --blue, --tint, --bad, --bad-bg and --ok have the names of app.css.
+   They are repeated here because Settings can choose light or dark whatever the phone is set to.
+   Surfaces, from back to front: --bg page, --card groups and fields, --raised sheets and messages. --press: under a finger, --chosen: the chosen one on --press.
+   --fill is the blue of filled buttons (white text on it; --bad-fill in red), --blue is the blue of text and icons.
+   --slab is the drive: always dark, with --slab-ink and --slab-soft for text on it and --light for its light.
+   A file type has two colours: --t-pdf for the icon and --t-pdf-bg for the tile behind it. */
+:root {
+  --bg: #f5f7fb; --card: #fff; --raised: #fff; --press: #e6ecf6; --chosen: #fff; --ink: #14213d; --soft: #56617a; --line: #d9e1ee;
+  --blue: #155eef; --fill: #155eef; --fill-press: #0f4bc4; --tint: #e8f0fe;
+  --bad: #b42318; --bad-bg: #fef1ef; --bad-fill: #b42318; --ok: #087443; --ok-bg: #e2f5eb; --warn: #8a5200; --warn-bg: #fff3da;
+  --navy: #14213d; --slab: #14213d; --slab-line: #14213d; --slab-press: #24345a; --slab-ink: #fff; --slab-soft: #b4c1dc; --light: #7ba6ff;
+  --shade: rgb(10 16 32 / .5);
+  --t-folder: #fff; --t-folder-bg: #155eef;
+  --t-photo: #0b6b7d; --t-photo-bg: #dcf2f5;
+  --t-video: #9d2f6a; --t-video-bg: #fae7f1;
+  --t-audio: #8a5200; --t-audio-bg: #fcefd6;
+  --t-pdf: #b42318; --t-pdf-bg: #fde8e6;
+  --t-sheet: #087443; --t-sheet-bg: #dff3e8;
+  --t-doc: #1a56d6; --t-doc-bg: #e1ebfe;
+  --t-slides: #a8430f; --t-slides-bg: #fde9dc;
+  --t-text: #4a5874; --t-text-bg: #e6ebf4;
+  --t-code: #4f5f14; --t-code-bg: #edf2d6;
+  --t-zip: #745034; --t-zip-bg: #f2e9df;
+  --t-file: #4a5874; --t-file-bg: #e6ebf4;
+  --e1: 0 1px 2px rgb(20 33 61 / .06); --e2: 0 6px 20px rgb(20 33 61 / .16), 0 1px 3px rgb(20 33 61 / .12); --e3: 0 -8px 40px rgb(20 33 61 / .2);
+  color-scheme: light;
+}
+/* The dark colours are here twice: because the phone is dark, and because Settings says so. Keep both the same. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #0e1526; --card: #17203a; --raised: #1c2745; --press: #223052; --chosen: #3a4a75; --ink: #eaf0fb; --soft: #a3b0ca; --line: #2b3757;
+    --blue: #7ba6ff; --fill: #155eef; --fill-press: #1d64f2; --tint: #1b2b52;
+    --bad: #ffa198; --bad-bg: #3a1d22; --bad-fill: #c4342a; --ok: #5fd19a; --ok-bg: #12372a; --warn: #f0bf6a; --warn-bg: #372a12;
+    --navy: #17203a; --slab: #1f2b4d; --slab-line: #34436c; --slab-press: #2e3d66; --slab-ink: #fff; --slab-soft: #b4c1dc; --light: #7ba6ff;
+    --shade: rgb(4 7 16 / .64);
+    --t-folder: #fff; --t-folder-bg: #155eef;
+    --t-photo: #6acbd9; --t-photo-bg: #12343d;
+    --t-video: #f094c3; --t-video-bg: #41203a;
+    --t-audio: #ecbb6b; --t-audio-bg: #392c14;
+    --t-pdf: #ff9f95; --t-pdf-bg: #432124;
+    --t-sheet: #66d39e; --t-sheet-bg: #12372d;
+    --t-doc: #8fb3ff; --t-doc-bg: #1d2f5c;
+    --t-slides: #ffa97a; --t-slides-bg: #42281b;
+    --t-text: #b6c2d9; --t-text-bg: #283352;
+    --t-code: #bcd070; --t-code-bg: #2c341c;
+    --t-zip: #dcb893; --t-zip-bg: #382b24;
+    --t-file: #b6c2d9; --t-file-bg: #283352;
+    --e1: none; --e2: 0 8px 24px rgb(0 0 0 / .45); --e3: 0 -8px 40px rgb(0 0 0 / .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme=dark] {
+  --bg: #0e1526; --card: #17203a; --raised: #1c2745; --press: #223052; --chosen: #3a4a75; --ink: #eaf0fb; --soft: #a3b0ca; --line: #2b3757;
+  --blue: #7ba6ff; --fill: #155eef; --fill-press: #1d64f2; --tint: #1b2b52;
+  --bad: #ffa198; --bad-bg: #3a1d22; --bad-fill: #c4342a; --ok: #5fd19a; --ok-bg: #12372a; --warn: #f0bf6a; --warn-bg: #372a12;
+  --navy: #17203a; --slab: #1f2b4d; --slab-line: #34436c; --slab-press: #2e3d66; --slab-ink: #fff; --slab-soft: #b4c1dc; --light: #7ba6ff;
+  --shade: rgb(4 7 16 / .64);
+  --t-folder: #fff; --t-folder-bg: #155eef;
+  --t-photo: #6acbd9; --t-photo-bg: #12343d;
+  --t-video: #f094c3; --t-video-bg: #41203a;
+  --t-audio: #ecbb6b; --t-audio-bg: #392c14;
+  --t-pdf: #ff9f95; --t-pdf-bg: #432124;
+  --t-sheet: #66d39e; --t-sheet-bg: #12372d;
+  --t-doc: #8fb3ff; --t-doc-bg: #1d2f5c;
+  --t-slides: #ffa97a; --t-slides-bg: #42281b;
+  --t-text: #b6c2d9; --t-text-bg: #283352;
+  --t-code: #bcd070; --t-code-bg: #2c341c;
+  --t-zip: #dcb893; --t-zip-bg: #382b24;
+  --t-file: #b6c2d9; --t-file-bg: #283352;
+  --e1: none; --e2: 0 8px 24px rgb(0 0 0 / .45); --e3: 0 -8px 40px rgb(0 0 0 / .5);
+  color-scheme: dark;
+}
+
+:root {
+  /* ---- Space ---- Steps of 4. --gutter is the empty edge left and right of a screen. */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 48px;
+  --gutter: 16px;
+
+  /* ---- Type ---- --f1 captions, --f2 second lines, --f3 text and rows, --f4 titles of sheets and groups, --f5 titles of screens,
+     --f6 first screens. Large text is set tighter (--tight). Android applies the phone's font size setting on top. */
+  --f1: 12px; --f2: 13px; --f3: 16px; --f4: 18px; --f5: 24px; --f6: 28px;
+  --tight: -.02em; --w-mid: 500; --w-bold: 650;
+
+  /* ---- Corners ---- --r1 small pictures, --r2 tiles, --r3 buttons and fields, --r4 cards, --r5 sheets and the drive. */
+  --r1: 6px; --r2: 12px; --r3: 14px; --r4: 18px; --r5: 26px; --round: 999px;
+
+  /* ---- Sizes ---- --touch is the smallest thing a finger has to hit, --tile the square before a file name.
+     --nav-space is the room the drive at the bottom needs: every scrolling screen ends with it. --nav is its own height, --nav-left its width when it stands on the left.
+     --top and --bottom: the status bar and the gesture bar of the phone, the page lies behind them (set by shell.js). */
+  --touch: 48px; --tile: 44px; --bar-h: 56px; --nav-h: 64px; --top: 0px; --bottom: 0px;
+  --nav: calc(84px + var(--bottom)); --nav-space: calc(var(--nav) + 32px); --nav-left: 0px;
+
+  /* ---- Depth ---- Shadows are above, with the colours: --e1 resting, --e2 floating (drive, messages, menus), --e3 sheets.
+     Layers: bars, then the drive, then a viewer over everything, then messages. */
+  --z-bar: 2; --z-nav: 5; --z-view: 20; --z-toast: 40;
+
+  /* ---- Timing ---- --fast for a touch or a fade, --mid for things that move a little, --slow for a whole screen or sheet.
+     --out: arrives and settles (most things). --in: leaves the screen. --spring: something that was thrown or picked. */
+  --fast: 150ms; --mid: 230ms; --slow: 330ms;
+  --out: cubic-bezier(.2, .8, .2, 1); --in: cubic-bezier(.4, 0, 1, .8); --spring: cubic-bezier(.3, 1.35, .5, 1);
+}
+@media (min-width: 600px) { :root { --gutter: 24px; } }
+/* A phone on its side: the drive stands on the left. */
+@media (min-width: 600px) and (max-height: 500px) { :root { --nav-space: calc(24px + var(--bottom)); --nav-left: 92px; --nav: var(--bottom); } }

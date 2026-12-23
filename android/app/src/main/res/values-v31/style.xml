@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><style name="Golder" parent="android:Theme.DeviceDefault.DayNight">
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowActionBar">false</item>
+    <item name="android:windowBackground">?attr/markBg</item>
+    <item name="markBg">@color/mark_bg</item>
+    <item name="markSlab">@color/mark_slab</item>
+    <item name="markFill">@color/mark_fill</item>
+    <item name="markLight">@color/mark_light</item>
+    <item name="markEdge">@color/mark_edge</item>
+    <item name="android:windowSplashScreenBackground">?attr/markBg</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/start_in</item>
+    <item name="android:windowSplashScreenAnimationDuration">480</item>
+</style></resources>

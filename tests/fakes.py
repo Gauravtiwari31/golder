@@ -35,7 +35,7 @@ class MemoryStore:
     async def put_text(self, text):
         return self._add(text)
 
-    async def get_blob(self, msg_id):
+    async def get_blob(self, msg_id, progress=None):
         if msg_id not in self.blobs:
             raise MissingMessage(msg_id)
         return self.blobs[msg_id]
@@ -48,8 +48,8 @@ class MemoryStore:
             self.msgs.pop(i, None)
             self.blobs.pop(i, None)
 
-    async def scan(self):
-        for mid in sorted(self.msgs):
+    async def scan(self, after=0):
+        for mid in sorted(i for i in self.msgs if i > after):
             yield self.msgs[mid]
 
 
@@ -94,14 +94,17 @@ class FakeClient:
             return [self.messages.get(i) for i in ids]
         return self.messages.get(ids)
 
-    async def download_file(self, input_location, file=None, *, part_size_kb=None, file_size=None):
+    async def download_file(self, input_location, file=None, *, part_size_kb=None, file_size=None, **extra):
         assert file is bytes and part_size_kb == 512 and file_size == len(input_location.data)
+        assert set(extra) <= {"progress_callback"} and None not in extra.values()
+        if extra:
+            extra["progress_callback"](file_size, file_size)
         return input_location.data
 
     async def delete_messages(self, entity, message_ids):
         for i in message_ids:
             self.messages.pop(i, None)
 
-    async def iter_messages(self, entity, *, reverse=False):
-        for mid in sorted(self.messages, reverse=not reverse):
+    async def iter_messages(self, entity, *, reverse=False, min_id=0, wait_time=None):
+        for mid in sorted((i for i in self.messages if i > min_id), reverse=not reverse):
             yield self.messages[mid]

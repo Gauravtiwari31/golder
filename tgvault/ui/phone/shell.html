@@ -1,0 +1,56 @@
+<div id="opening">
+  <div class="mark" aria-hidden="true">
+    <span class="mark-arrow"><svg viewBox="0 0 32 30"><path d="M16 0 32 17H22V30H10V17H0Z"></path></svg></span>
+    <span class="mark-drive"><i class="mark-light"></i><i class="mark-track"><i class="mark-level"></i></i></span>
+  </div>
+  <p id="opening-say" role="status"></p>
+</div>
+
+
+<div id="strip" data-stage="ready" hidden><span id="strip-text" role="status"></span><button id="strip-leave" class="plain">Leave</button></div>
+
+<div id="demo" data-stage="setup" hidden>
+  <div id="demo-offer">
+    <button id="demo-start">Try the demo</button>
+    <p class="hint">No Telegram account needed. Demo files stay on this phone.</p>
+  </div>
+</div>
+
+<section id="settings" class="tab" data-stage="ready" hidden aria-label="Settings">
+  <header class="bar"><h1>Settings</h1></header>
+  <div class="slab account">
+    <b id="set-account"></b>
+    <p id="set-used"></p>
+    <p id="set-online"><i></i><span></span></p>
+  </div>
+  <div id="set-groups"></div>
+  <p class="hint">Golder uses the Telegram API and is part of the Telegram ecosystem. It is an unofficial app, not made by Telegram.</p>
+</section>
+
+<nav id="nav" class="slab" data-stage="ready" hidden aria-label="Golder">
+  <button data-tab="files"><svg class="i"><use href="phone/icons.svg#files"></use></svg><span>Files</span></button>
+  <button data-tab="photos"><svg class="i"><use href="phone/icons.svg#photos"></use></svg><span>Photos</span></button>
+  <button id="add" aria-label="Upload files or make a folder"><i id="add-level"></i><svg class="i"><use href="phone/icons.svg#arrow"></use></svg></button>
+  <button data-tab="activity"><svg class="i"><use href="phone/icons.svg#activity"></use></svg><span>Activity</span><i id="nav-count" hidden></i></button>
+  <button data-tab="settings"><svg class="i"><use href="phone/icons.svg#settings"></use></svg><span>Settings</span></button>
+  <i id="nav-light"></i>
+</nav>
+
+<dialog id="look-sheet" class="sheet" aria-labelledby="look-title"><b id="look-title">Colours</b><div id="looks" role="radiogroup" aria-labelledby="look-title"></div></dialog>
+<dialog id="add-sheet" class="sheet" aria-labelledby="add-title"><b id="add-title"></b><p id="add-where"></p><div id="add-choices"></div></dialog>
+<dialog id="choice-sheet" class="sheet" aria-labelledby="choice-title"><b id="choice-title"></b><p id="choice-note"></p><div id="choice-options" role="radiogroup" aria-labelledby="choice-title"></div></dialog>
+
+<dialog id="pc-sheet" class="sheet" aria-labelledby="pc-title">
+  <b id="pc-title">Golder for your computer</b>
+  <p>Open the link on your Windows PC or Mac. Log in there with the same API ID, API Hash, Telegram account and passphrase, and your files are there as a drive.</p>
+  <button class="choice" id="pc-share"><svg class="i"><use href="phone/icons.svg#share"></use></svg><span class="text">Share the link</span></button>
+  <button class="choice" id="pc-open"><svg class="i"><use href="phone/icons.svg#open-in"></use></svg><span class="text">Open it on this phone</span></button>
+</dialog>
+
+<dialog id="name-ask" class="sheet">
+  <form method="dialog">
+    <label for="name-input" id="name-label"></label>
+    <input id="name-input" autocomplete="off" enterkeyhint="done">
+    <div class="pair"><button value="" type="button" id="name-no">Cancel</button><button value="ok" class="primary">Save</button></div>
+  </form>
+</dialog>

@@ -6,75 +6,61 @@ read and written through file descriptors, so nothing is copied to the phone's s
 from __future__ import annotations
 
 import asyncio
+import gc
 import json
 import logging
-import mimetypes
-import os
 import re
 import shutil
 import threading
-import time
-import uuid
-from dataclasses import asdict, dataclass
 from logging.handlers import RotatingFileHandler
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from aiohttp import web
 
-from . import android
+from . import NAME, android
 from .app import SECURE, UI, App, Refused
-from .drive import DIR_MARK
+from .config import Config
+from .demo import NOTE, WELCOME, DemoSession
+from .phone_files import Files
+from .phone_jobs import ACTIVE, Held, Jobs
+from .phone_view import View
 from .session import TelegramSession
-from .vault import VaultError, norm
 
 log = logging.getLogger("tgvault")
-DAY = 24 * 3600
-GB = 2**30
+
+# The page may also show pictures and play videos that this app serves.
+PAGE = SECURE | {"Content-Security-Policy": SECURE["Content-Security-Policy"].replace(
+    "img-src 'self' data:", "img-src 'self' data: blob:; media-src 'self'")}
+
+REPO = "https://github.com/Gauravtiwari31/golder"
+FOR_PC = f"""Golder for your computer
+Windows: {REPO}/releases/latest/download/Golder.exe
+Mac: {REPO}/blob/main/SETUP.md#2b-install-on-macos"""
+
+COLOR = re.compile("#[0-9a-fA-F]{6}")
+NAME_OF_LOOK = re.compile("[a-z]{1,20}")
 
 
-@dataclass
-class Job:
-    kind: str                   # up | down | open | share
-    name: str
-    path: str                   # up: the folder; otherwise the file in the vault
-    uri: str = ""               # up: where Android keeps the file
-    size: int | None = None
-    mtime: float | None = None
-    keep: bool = False          # Android lets us read `uri` again after a restart
-    sub: str = ""               # down: folder below Download/Golder
-    id: str = ""
-    done: int = 0
-    state: str = "waiting"      # waiting | running | done | failed
-    error: str = ""
-
-
-class PhoneApp(App):
+class PhoneApp(Files, Jobs, View, App):
     chunk_mib = 16              # phones have less memory than computers
     workers = 2
 
     def __init__(self, home: Path, cache: Path, native, session_class=TelegramSession):
         super().__init__(home, session_class)
         self.native, self.opened = native, cache / "open"
+        self.real_home, self.demo_home = home, home / "demo"
         self.settings["automount"] = False
-        self.jobs: list[Job] = []
-        self.running: dict[str, asyncio.Task] = {}
-        self.wake = {"up": asyncio.Event(), "down": asyncio.Event()}
-        self.pumps: list[asyncio.Task] = []
-        self.said = ""
-        try:                        # [time, bytes] of the last day's uploads
-            self.sent = json.loads((home / "sent.json").read_text())
-        except (OSError, ValueError):
-            self.sent = []
+        self.jobs_init()
         shutil.rmtree(self.opened, ignore_errors=True)      # decrypted copies from last time
-        try:
-            self.jobs = [Job(**j) for j in json.loads((home / "uploads.json").read_text())]
-        except (OSError, ValueError, TypeError):
-            pass
 
     async def serve(self) -> None:
         await super().serve()
-        self.pumps = [asyncio.create_task(self.pump("up")), asyncio.create_task(self.pump("down")),
-                      asyncio.create_task(self.notify())]
+        self.pumps = [asyncio.create_task(self.pump())]
+        self.tell_theme()
+        try:
+            self.native.watch()             # Java answers with network()
+        except Exception as e:
+            log.warning("network state: %r", e)
 
     async def shutdown(self) -> None:
         for t in [*self.pumps, *self.running.values()]:
@@ -82,304 +68,171 @@ class PhoneApp(App):
         await super().shutdown()
 
     # ---------------------------------------------------------------- page
-    UI_FILES = App.UI_FILES + r"|phone\.css|phone\.js"
+    PARTS = "shell", "files", "view", "jobs"            # ui/phone/<part>.html
+    ORDER = "theme", "motion", "shell", "filelist", "files", "filepick", "filephotos", "view"   # then the rest, jobs last
+    UI_FILES = App.UI_FILES + r"|phone/(?:[a-z_]+\.(?:css|js|opus)|icons\.svg)|view/.+"
+
+    @classmethod
+    def ui_files(cls, kind: str) -> list[str]:
+        """The page's scripts or styles in the order they are loaded. A part loads files like view_docs.js itself."""
+        there = {p.stem for p in (UI / "phone").glob("*." + kind) if "_" not in p.stem}
+        return [n for n in (*cls.ORDER, *sorted(there.difference(cls.ORDER, ["jobs"])), "jobs") if n in there]
 
     async def get_file(self, request: web.Request) -> web.StreamResponse:
-        if request.match_info["file"]:
+        file = request.match_info["file"]
+        if file.startswith("view/"):
+            self.need_unlocked()
+            return await self.get_view(request, file[5:])
+        if file:
             return await super().get_file(request)
         html = (UI / "index.html").read_text(encoding="utf-8")
-        for a, b in (('<link rel="stylesheet" href="app.css">',
-                      '<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="phone.css">'),
-                     ("</main>", "</main>" + (UI / "phone.html").read_text(encoding="utf-8")),
-                     ('<script src="app.js"></script>', '<script src="app.js"></script><script src="phone.js"></script>'),
+        prefs = self.settings.get("prefs", {})      # the right colours from the first picture on
+        look = "".join(f' data-{k}="{v}"' for k in ("theme", "look") if NAME_OF_LOOK.fullmatch(v := str(prefs.get(k, ""))))
+        look += " data-black" * (prefs.get("black") is True)
+        html = html.replace('<html lang="en">', f'<html lang="en"{look}>')
+        css = "".join(f'<link rel="stylesheet" href="phone/{p}.css">' for p in self.ui_files("css"))
+        js = "".join(f'<script src="phone/{p}.js"></script>' for p in self.ui_files("js"))
+        parts = "".join((UI / "phone" / f"{p}.html").read_text(encoding="utf-8") for p in self.PARTS)
+        for a, b in (('<link rel="stylesheet" href="app.css">', '<link rel="stylesheet" href="app.css">' + css),
+                     ("</main>", "</main>" + parts),
+                     ('<script src="app.js"></script>', '<script src="app.js"></script>' + js),
                      ("<li>Drive</li>", "<li>Files</li>"), ("this computer", "this phone")):
             assert a in html, a
             html = html.replace(a, b)
-        return web.Response(text=html, content_type="text/html", headers=SECURE)
+        return web.Response(text=html, content_type="text/html", headers=PAGE)
+
+    # ---------------------------------------------------------------- the app lock, see Lock.java
+    def need_unlocked(self) -> None:
+        """The cover is drawn by Java. This makes sure that the page behind it learns nothing either."""
+        if self.native.locked():
+            raise web.HTTPForbidden(text="locked")
+
+    async def get_state(self, request: web.Request) -> web.Response:
+        self.need_unlocked()
+        return await super().get_state(request)
+
+    async def action(self, request: web.Request) -> web.Response:
+        self.need_unlocked()
+        return await super().action(request)
+
+    async def on_lock(self, after: int) -> None:
+        """Seconds that the app may be away before it locks, -1: no lock. Java asks for the fingerprint first."""
+        if after not in (-1, 0, 60, 300):
+            raise Refused("Unknown time.")
+        if not self.native.canLock():
+            raise Refused("This phone has no screen lock. Set a PIN, pattern or password in Android's settings first.")
+        self.native.lock(after)
+
+    async def on_hide(self, on: bool) -> None:
+        self.native.hide(bool(on))
+
+    # ---------------------------------------------------------------- other places
+    async def on_pc_share(self) -> None:
+        self.native.shareText(FOR_PC)
+
+    async def on_pc_open(self) -> None:
+        self.native.browse(REPO + "#quick-start")
+
+    async def on_game(self) -> None:
+        self.native.game()
 
     def state(self) -> dict:
-        s = super().state() | {"phone": True}
+        s = super().state() | {"phone": True, "prefs": self.settings.get("prefs", {}), "net": self.net, "demo": self.demo,
+                               "lock": self.native.lockAfter(), "hide": self.native.hidden(),
+                               "demoOffer": self.stage == "setup" and not self.cfg}
         if self.stage == "ready":
-            row = self.index.db.execute("SELECT COUNT(*), MAX(commit_msg) FROM files").fetchone()
-            s |= {"limit": self.limit, "sentToday": sum(x[1] for x in self.sent if x[0] > time.time() - DAY),
-                  "pausedUntil": self.paused_until(), "rev": f"{row[0]}-{row[1]}-{len(self.vault.blanks)}",
-                  "jobs": [{k: v for k, v in asdict(j).items() if k in
-                            ("id", "kind", "name", "size", "done", "state", "error")} for j in reversed(self.jobs)]}
+            s |= self.files_state() | self.jobs_state() | self.view_state()
         return s
 
+    async def on_pref(self, name: str, value) -> None:
+        """Small choices of the page, such as the sort order. localStorage would be lost: the port changes every time."""
+        prefs = self.settings.get("prefs", {}) | {name: value}
+        if len(json.dumps(prefs)) > 20_000:
+            raise Refused("Too many settings.")
+        self.save_settings(prefs=prefs)
+        if name == "theme":
+            self.tell_theme()
+
+    def tell_theme(self) -> None:
+        theme = self.settings.get("prefs", {}).get("theme")
+        self.native.theme(theme if theme in ("light", "dark") else "system")
+
+    async def on_look(self, light: dict, dark: dict, look: str = "", black: bool = False, opening: bool = True) -> None:
+        """The colours the page has now, for everything that Android draws before the page is there."""
+        for colors in (light, dark):
+            if not isinstance(colors, dict) or len(colors) > 20 or not all(
+                    NAME_OF_LOOK.fullmatch(k) and COLOR.fullmatch(str(v)) for k, v in colors.items()):
+                raise Refused("These are not colours.")
+        if look and not NAME_OF_LOOK.fullmatch(look):
+            raise Refused("Unknown look.")
+        self.native.look(json.dumps({"look": look, "black": bool(black), "opening": bool(opening), "light": light, "dark": dark}))
+
+    async def on_back(self, on: bool) -> None:
+        """Whether the page has something to go back to. If not, Android's own way out of the app is used."""
+        self.native.back(bool(on))
+
     def unlocked(self, key: bytes) -> None:
+        self.store = Held(self.store, self)
         super().unlocked(key)
         self.vault.cache_chunks = 2
         self.ring()
 
-    # ---------------------------------------------------------------- daily limit
-    # Telegram publishes no safe amount. A pause between days is simply gentler than sending everything at once.
+    # ---------------------------------------------------------------- demo
     @property
-    def limit(self) -> int:
-        """GB per 24 hours, 0 = no limit."""
-        return self.settings.get("upload_limit", 20)
+    def demo(self) -> bool:
+        return isinstance(self.tg, DemoSession)
 
-    def paused_until(self) -> float | None:
-        self.sent = [x for x in self.sent if x[0] > time.time() - DAY]
-        total = sum(x[1] for x in self.sent)
-        if not self.limit or total < self.limit * GB:
-            return None
-        for when, size in self.sent:            # the moment enough of it is a day old
-            total -= size
-            if total < self.limit * GB:
-                return when + DAY
-        return None
+    async def on_demo(self) -> None:
+        """Everything the demo writes goes to its own folder, so none of it can reach a real account."""
+        self.need("setup")
+        if self.cfg:
+            raise Refused("The demo is only for phones without an account in Golder.")
+        shutil.rmtree(self.demo_home, ignore_errors=True)
+        self.demo_home.mkdir(parents=True)
+        self.enter_demo()
 
-    async def on_limit(self, gb: int) -> None:
-        if gb not in (0, 10, 20, 50):
-            raise Refused("Choose one of the offered limits.")
-        self.save_settings(upload_limit=gb)
-        self.ring()
+    def begin(self) -> None:
+        super().begin()
+        if self.stage == "setup" and not self.cfg and any((self.demo_home / "pieces").glob("*.json")):
+            self.enter_demo()               # Android stopped the app in the middle of the demo
 
-    # ---------------------------------------------------------------- browsing
-    @staticmethod
-    def entry(n) -> dict:
-        return {"name": n.name, "path": n.path, "dir": n.is_dir, "size": n.size, "time": n.mtime}
+    def enter_demo(self) -> None:
+        self.before_demo = dict(self.settings), self.sent, self.jobs
+        self.home, self.sent, self.notice = self.demo_home, [], NOTE
+        self.jobs = self.load_jobs()
+        self.cfg = Config(0, "", NAME, self.chunk_mib, self.workers)
+        self.tg = DemoSession(self.home / "pieces")
+        self.stage = "opening"
+        self.background(self.open_vault())
 
-    async def on_list(self, path: str) -> dict:
-        self.need("ready")
-        node = self.vault.stat(path)
-        while node is None or not node.is_dir:          # deleted on another device: show what is left
-            path = str(PurePosixPath(norm(path)).parent)
-            node = self.vault.stat(path)
-        items = [self.entry(n) for n in self.vault.children(path)]
-        return {"path": node.path, "items": sorted(items, key=lambda e: (not e["dir"], e["name"].casefold()))}
+    async def on_passphrase(self, passphrase: str, repeat: str = "", remember: bool = False) -> None:
+        await super().on_passphrase(passphrase, repeat, remember)
+        if self.demo:
+            self.notice = NOTE
+            rest = [WELCOME.encode()]
 
-    async def on_search(self, text: str) -> dict:
-        self.need("ready")
-        text, found = text.casefold(), {}
-        for row in self.index.list("/"):
-            p = PurePosixPath(row["path"])
-            if text in p.name.casefold() and p.name != DIR_MARK:
-                found[row["path"]] = self.entry(self.vault.stat(row["path"]))
-            for up in p.parents:
-                if text in up.name.casefold() and up.name:
-                    found[str(up)] = {"name": up.name, "path": str(up), "dir": True, "size": 0, "time": 0}
-        return {"items": sorted(found.values(), key=lambda e: (not e["dir"], e["name"].casefold()))[:300]}
-
-    @staticmethod
-    def good_name(name: str) -> str:
-        name = name.strip()
-        if not name or name in (".", "..") or re.search(r'[\\/:*?"<>|\x00-\x1f]', name) or name.endswith("."):
-            raise Refused('A name cannot be empty, end with a dot or contain \\ / : * ? " < > |')    # Windows would fail
-        return name
-
-    async def on_mkdir(self, path: str, name: str) -> None:
-        self.need("ready")
-        await self.vault.mkdir(f"{path}/{self.good_name(name)}")
-
-    async def on_rename(self, path: str, name: str) -> None:
-        self.need("ready")
-        target = norm(f"{PurePosixPath(path).parent}/{self.good_name(name)}")
-        if self.vault.stat(target) and target != norm(path):
-            raise Refused(f"{name} already exists here.")
-        await self.vault.rename(path, target)
-
-    async def on_remove(self, path: str) -> None:
-        self.need("ready")
-        await self.vault.remove(path)
-
-    # ---------------------------------------------------------------- transfers
-    async def on_pick(self, path: str) -> None:
-        self.need("ready")
-        self.native.pick(path)          # Java answers with picked()
-
-    def picked(self, uris: list[str], folder: str, keep: bool) -> None:
-        for uri in uris:
-            try:
-                d = json.loads(str(self.native.describe(uri)))
-            except Exception as e:
-                log.warning("cannot read a chosen file: %r", e)
-                d = {"name": "File"}
-            name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", d.get("name") or "File").strip().rstrip(".") or "File"
-            self.add(Job("up", name, folder, uri, d.get("size"), d.get("mtime"), keep))
-
-    async def on_fetch(self, path: str, kind: str = "down") -> None:
-        self.need("ready")
-        if kind not in ("down", "open", "share"):
-            raise Refused("Unknown action.")
-        node = self.vault.stat(path)
-        if node is None:
-            raise Refused("This file is no longer there. It may have been deleted on another device.")
-        if not node.is_dir:
-            self.add(Job(kind, node.name, node.path, size=node.size))
-            return
-        above = str(PurePosixPath(node.path).parent)
-        for row in self.index.list(node.path + "/"):
-            p = PurePosixPath(row["path"])
-            if p.name != DIR_MARK:
-                self.add(Job("down", p.name, row["path"], size=row["size"], sub=str(p.parent.relative_to(above))))
-
-    async def on_cancel(self, id: str) -> None:
-        self.jobs = [j for j in self.jobs if j.id != id or j.state == "running"]
-        if task := self.running.get(id):
-            task.cancel()
-        self.save_jobs()
-
-    async def on_retry(self, id: str) -> None:
-        for j in self.jobs:
-            if j.id == id and j.state == "failed":
-                j.state, j.error, j.done = "waiting", "", 0
-        self.save_jobs()
-        self.ring()
-
-    async def on_clear_jobs(self) -> None:
-        self.jobs = [j for j in self.jobs if j.state in ("waiting", "running")]
-        self.save_jobs()
-
-    def add(self, job: Job) -> None:
-        job.id = uuid.uuid4().hex
-        self.jobs = [j for j in self.jobs if j.state != "done"][-500:] + [job]
-        self.save_jobs()
-        self.ring()
-
-    def ring(self) -> None:
-        for e in self.wake.values():
-            e.set()
-
-    def save_jobs(self) -> None:
-        keep = [asdict(j) | {"done": 0, "state": "failed" if j.state == "failed" else "waiting"}
-                for j in self.jobs if j.kind == "up" and j.keep and j.state != "done"]
-        part = self.home / "uploads.part"
-        part.write_text(json.dumps(keep))
-        os.replace(part, self.home / "uploads.json")
-
-    async def waiting(self) -> int:
-        return sum(j.state in ("waiting", "running") and j.kind == "up" for j in self.jobs)
-
-    async def pump(self, side: str) -> None:
-        """One upload and one download at a time; each already uses several connections' worth of pieces."""
-        while True:
-            job = next((j for j in self.jobs if j.state == "waiting" and (j.kind == "up") == (side == "up")), None)
-            until = self.paused_until() if side == "up" else None
-            if job is None or self.vault is None or until:
-                self.wake[side].clear()
-                try:
-                    await asyncio.wait_for(self.wake[side].wait(), max(1, until - time.time()) if until else None)
-                except TimeoutError:
-                    pass
-                continue
-            job.state = "running"
-            task = self.running[job.id] = asyncio.create_task(self.upload(job) if side == "up" else self.fetch(job))
-            try:
-                await asyncio.wait([task])
-            except asyncio.CancelledError:
-                task.cancel()
-                raise
-            del self.running[job.id]
-            if task.cancelled():
-                self.jobs = [j for j in self.jobs if j is not job]
-            elif e := task.exception():
-                log.warning("%s %s failed: %r", job.kind, job.name, e)
-                job.state = "failed"
-                job.error = str(e) if isinstance(e, (VaultError, Refused)) else \
-                    "No connection to Telegram" if isinstance(e, ConnectionError) else \
-                    "The phone's storage is full" if isinstance(e, OSError) and e.errno == 28 else \
-                    "The file is no longer on this phone" if job.kind == "up" and (isinstance(e, FileNotFoundError) or not isinstance(e, OSError)) else \
-                    f"Something went wrong ({type(e).__name__})"
-            else:
-                job.state, job.done = "done", job.size or job.done
-            self.save_jobs()
-
-    def free_path(self, folder: str, name: str) -> str:
-        """Never replace a file silently: photo.jpg, photo (1).jpg, ..."""
-        p, n = PurePosixPath(name), 0
-        while self.vault.stat(path := norm(f"{folder}/{name}")):
-            n += 1
-            name = f"{p.stem} ({n}){p.suffix}"
-        return path
-
-    async def upload(self, job: Job) -> None:
-        fd = await asyncio.to_thread(self.native.openRead, job.uri)
-        with os.fdopen(int(fd), "rb", buffering=0) as f:
-            def fill(n: int) -> bytes:
-                buf = bytearray()
-                while len(buf) < n and (part := f.read(min(n - len(buf), 2**20))):
-                    buf += part
-                return bytes(buf)
-
-            async def read(n: int) -> bytes:
-                return await asyncio.to_thread(fill, n)
-            folder = job.path if self.vault.stat(job.path) else "/"
-            path = self.free_path(folder, job.name)
-
-            async def watch():
-                while True:
-                    await asyncio.sleep(0.3)
-                    job.done = next((t.done for t in reversed(self.vault.transfers) if t.path == path), 0)
-            watcher = asyncio.create_task(watch())
-            try:                            # some apps report a wrong size, so the end of the file decides
-                node = await self.vault.write(path, read, None, job.mtime)
-                self.sent.append([time.time(), node.size])
-                (self.home / "sent.json").write_text(json.dumps(self.sent))
-            finally:
-                watcher.cancel()
-
-    async def fetch(self, job: Job) -> None:
-        row = self.index.latest(job.path)
-        if row is None:
-            raise Refused("This file is no longer there.")
-        mime = mimetypes.guess_type(job.name)[0] or "application/octet-stream"
-        if job.kind == "down":
-            uri = str(await asyncio.to_thread(self.native.createDownload, job.name, mime, job.sub))
-            ok = False
-            try:
-                fd = await asyncio.to_thread(self.native.openWrite, uri)
-                with os.fdopen(int(fd), "wb", buffering=0) as out:
-                    await self.copy_out(row, job, out)
-                ok = True
-            finally:                        # an unfinished download never shows up in the phone's folders
-                await asyncio.shield(asyncio.to_thread(self.native.finishDownload, uri, ok))
-            return
-        target = self.opened / row["fid"] / job.name
-        if not target.exists():
-            shutil.rmtree(self.opened, ignore_errors=True)
-            target.parent.mkdir(parents=True)
-            part = target.with_name("part")
-            with part.open("wb", buffering=0) as out:
-                await self.copy_out(row, job, out)
-            os.replace(part, target)
-        (self.native.view if job.kind == "open" else self.native.share)(str(target), mime)
-
-    async def copy_out(self, row, job: Job, out) -> None:
-        def put(data: bytes) -> None:
-            view = memoryview(data)
-            while view:
-                view = view[out.write(view):]
-        async for data in self.vault._stream(row):      # checks every piece and the whole file
-            await asyncio.to_thread(put, data)
-            job.done += len(data)
-
-    async def notify(self) -> None:
-        """Keep Android from stopping the app while something is moving, and show progress."""
-        while True:
-            paused = self.paused_until()        # then the phone may sleep
-            busy = [j for j in self.jobs if j.state == "running" or j.state == "waiting" and not (paused and j.kind == "up")]
-            busy = busy if self.vault else []
-            text = ""
-            if busy:
-                now = next((j for j in busy if j.state == "running"), busy[0])
-                done = f" {100 * now.done // now.size}%" if now.size else ""
-                more = f", {len(busy) - 1} more" if len(busy) > 1 else ""
-                text = f"{'Uploading' if now.kind == 'up' else 'Downloading'} {now.name}{done}{more}"
-            if text != self.said:
-                self.said = text
-                try:
-                    self.native.busy(text)
-                except Exception as e:      # Android may refuse a service start from the background
-                    log.warning("notification: %r", e)
-            await asyncio.sleep(1)
+            async def read(_n: int) -> bytes:
+                return rest.pop() if rest else b""
+            await self.vault.write("/Welcome.txt", read)
 
     async def on_logout(self) -> None:
-        if any(j.state in ("waiting", "running") for j in self.jobs):
-            raise Refused("Files are still being transferred. Wait for them or cancel them, then log out.")
+        if self.stage == "ready":           # without the vault nobody could see or cancel them
+            if any(j.state in ACTIVE for j in self.jobs):
+                raise Refused("Files are still being transferred. Wait for them or cancel them, then log out.")
+            if work := self.files_busy():
+                raise Refused(f"{work}. Wait until this is done, then log out.")
+        demo = self.demo
         await super().on_logout()
+        await self.files_logout()
+        await self.view_logout()
+        for task in self.running.values():      # only pictures of files that are stored already
+            task.cancel()
+        self.release(self.jobs)
         self.jobs = []
+        if demo:
+            shutil.rmtree(self.demo_home, ignore_errors=True)
+            self.home, self.cfg, self.notice = self.real_home, None, ""
+            self.settings, self.sent, self.jobs = self.before_demo
         self.save_jobs()
         shutil.rmtree(self.opened, ignore_errors=True)
 
@@ -414,9 +267,20 @@ def start(files_dir: str, cache_dir: str, native) -> str:
             await app.serve()
             return app
         _app = asyncio.run_coroutine_threadsafe(make(), _loop).result(60)
+        gc.freeze()                 # Java turned it off while the modules were loaded: a quarter faster, and later
+        gc.enable()                 # it does not look through all of them again and again
         return _app.url
 
 
 def picked(uris: str, folder: str, keep: bool) -> None:
-    """uris: one per line."""
-    _loop.call_soon_threadsafe(_app.picked, uris.split("\n"), folder, bool(keep))
+    """uris: one per line. Asking Android about hundreds of files takes a while, so it is done on Java's thread."""
+    every = uris.split("\n")
+    for i in range(0, len(every), 50):
+        some = every[i:i + 50]
+        _loop.call_soon_threadsafe(_app.picked, some, folder, bool(keep), [_app.describe(u) for u in some])
+
+
+def tell(what: str, *args) -> None:
+    """network, button, timed_out, opened_again: see phone_jobs.py. Java does not wait for it."""
+    if _app:
+        _loop.call_soon_threadsafe(getattr(_app, what), *args)

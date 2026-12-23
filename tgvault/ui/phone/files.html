@@ -1,0 +1,72 @@
+<section id="files" class="tab" data-stage="ready" hidden aria-label="Files">
+  <header class="bar">
+    <button id="up" class="icon" aria-label="Back" hidden><svg class="i"><use href="phone/icons.svg#back"></use></svg></button>
+    <h1 id="folder"></h1>
+    <input id="search" type="search" placeholder="Search all files" autocomplete="off" enterkeyhint="search" aria-label="Search all files" hidden>
+    <button id="search-open" class="icon" aria-label="Search all files"><svg class="i"><use href="phone/icons.svg#search"></use></svg></button>
+    <button id="look" class="icon"><svg class="i"><use href="phone/icons.svg#grid"></use></svg></button>
+  </header>
+  <div id="quick">
+    <button data-go="recent"><svg class="i"><use href="phone/icons.svg#clock"></use></svg>Recent</button>
+    <button data-go="fav"><svg class="i"><use href="phone/icons.svg#star"></use></svg>Favourites</button>
+    <button data-go="space"><svg class="i"><use href="phone/icons.svg#drive"></use></svg>Storage</button>
+  </div>
+  <div id="kinds" class="scroll" role="group" aria-label="Show only"></div>
+  <div id="scope" class="seg" role="radiogroup" aria-label="Where to look" hidden>
+    <button role="radio" data-scope="here">This folder</button><button role="radio" data-scope="all">All folders</button>
+  </div>
+  <div id="tools">
+    <button id="order" class="plain"><svg class="i"><use href="phone/icons.svg#sort"></use></svg><span></span></button>
+    <small id="count" role="status"></small>
+  </div>
+  <div id="space" hidden></div>
+  <div id="list" class="long" role="list"></div>
+  <div id="nothing" class="empty" hidden></div>
+</section>
+
+<section id="photos" class="tab" data-stage="ready" hidden aria-label="Photos">
+  <header class="bar">
+    <h1>Photos</h1>
+    <button id="jump" class="icon" aria-label="Go to a month"><svg class="i"><use href="phone/icons.svg#calendar"></use></svg></button>
+  </header>
+  <div id="photo-list" class="long" role="list"></div>
+  <div id="no-photos" class="empty" hidden></div>
+</section>
+
+<header id="picked-bar" class="bar" hidden>
+  <button id="picked-end" class="icon" aria-label="End the selection"><svg class="i"><use href="phone/icons.svg#close"></use></svg></button>
+  <h1 role="status"><span id="picked-count"></span><small id="picked-size"></small></h1>
+  <button id="picked-all" class="icon" aria-label="Select all"><svg class="i"><use href="phone/icons.svg#select-all"></use></svg></button>
+</header>
+<div id="picked-do" class="actions slab" role="toolbar" aria-label="With the selected files" hidden>
+  <button data-do-picked="move"><svg class="i"><use href="phone/icons.svg#move"></use></svg><span>Move</span></button>
+  <button data-do-picked="save"><svg class="i"><use href="phone/icons.svg#download"></use></svg><span>Save</span></button>
+  <button data-do-picked="share"><svg class="i"><use href="phone/icons.svg#share"></use></svg><span>Share</span></button>
+  <button data-do-picked="fav"><svg class="i"><use href="phone/icons.svg#star"></use></svg><span>Favourite</span></button>
+  <button data-do-picked="remove" class="danger"><svg class="i"><use href="phone/icons.svg#trash"></use></svg><span>Delete</span></button>
+</div>
+
+<div id="work" class="slab" hidden><div><span id="work-text" role="status"></span><progress id="work-bar" aria-label="Progress"></progress></div><button id="work-stop" class="plain">Stop</button></div>
+<div id="rail" aria-hidden="true" hidden><span id="rail-word"></span><i></i></div>
+<div id="pull" aria-hidden="true"><span class="spin"></span></div>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sheet-name">
+  <div class="sheet-top"><span id="sheet-tile"></span><div><b id="sheet-name"></b><small id="sheet-info"></small></div></div>
+  <div id="sheet-do"></div>
+</dialog>
+
+<dialog id="orders" class="sheet" aria-labelledby="orders-title"><b id="orders-title">Sort by</b><div id="orders-list"></div></dialog>
+
+<dialog id="mover" class="sheet" aria-labelledby="mover-title">
+  <b id="mover-title"></b>
+  <div class="mover-at"><button id="mover-up" class="icon" aria-label="Back to the folder above"><svg class="i"><use href="phone/icons.svg#back"></use></svg></button><span id="mover-folder" role="status"></span><button id="mover-new" class="icon" aria-label="New folder"><svg class="i"><use href="phone/icons.svg#folder-add"></use></svg></button></div>
+  <div id="mover-list" class="scroll"></div>
+  <div class="pair"><button id="mover-no">Cancel</button><button id="mover-yes" class="primary">Move here</button></div>
+</dialog>
+
+<dialog id="clash" class="sheet" aria-labelledby="clash-title">
+  <b id="clash-title"></b><p id="clash-text"></p>
+  <form method="dialog"><button value="merge" id="clash-merge"></button><button value="both" id="clash-both"></button><button value="skip" id="clash-skip"></button><button value="">Cancel</button></form>
+</dialog>
+
+<dialog id="months" class="sheet" aria-labelledby="months-title"><b id="months-title">Go to</b><div id="months-list"></div></dialog>

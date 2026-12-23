@@ -78,14 +78,22 @@ You need Android 10 or newer on a 64-bit phone. The Android version is new, so t
 
 1. On your phone, download **[Golder.apk](https://github.com/Gauravtiwari31/golder/releases/latest/download/Golder.apk)** and open it.
 2. Allow your browser or file manager to install apps when Android asks. The app does not come from the Play Store, so Android also shows a warning.
-3. Open Golder and continue with step 3 below. To see the files from your computer, use the same API ID, API Hash, Telegram account and passphrase.
+3. Open Golder and continue with step 3 below. To look around first, select **Try the demo**. It needs no account, and its files stay on the phone. To see the files from your computer, use the same API ID, API Hash, Telegram account and passphrase.
 
-The phone shows your files in the app, not as a drive. Tap a file to open, save, share, rename or delete it. To upload, select **Upload files**, or use **Share** in your gallery and choose **Golder**.
+The phone shows your files in the app, not as a drive.
+
+- **Upload:** tap the blue arrow at the bottom and choose files. You can also use **Share** in your gallery and choose **Golder**.
+- **Open:** tap a file. Photos, videos, music, PDF, Word, Excel, PowerPoint, text and ZIP files open inside the app. For everything else, use **Open with another app**.
+- **Everything else:** tap **⋮** next to a file to save, share, move, rename or delete it. Hold a file to select several.
+- **Settings** has 12 colour looks, the app lock, **Only on Wi-Fi** and a short film that shows how the app works.
+
+Good to know:
 
 - Saved files go to `Download/Golder`.
-- Golder does not delete anything from your phone. To free up space, wait until the upload says **Uploaded**, open the file once from Golder, and then delete the original yourself.
+- Golder does not delete anything from your phone. To free up space, wait until the upload is done, open the file once from Golder, and then delete the original yourself.
 - Deleting a file in Golder deletes it on all your devices.
-- Uploads pause after 20 GB in 24 hours. You can change this under **⋮**, **Daily upload limit**.
+- Uploads go on when you leave the app. Android shows a notification with the progress while they run.
+- Uploads pause after 20 GB in 24 hours. You can change this in **Settings**, **Daily upload limit**.
 
 ## 3. Log in and create your vault
 

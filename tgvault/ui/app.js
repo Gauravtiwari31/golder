@@ -81,7 +81,7 @@ function renderLogin(s) {
 function renderPassphrase(s) {
   text($("pp-title"), s.newVault ? "Create a vault passphrase" : "Enter your vault passphrase");
   text($("pp-text"), s.newVault
-    ? "Files are encrypted on this computer before they go to Telegram. You need this passphrase on every new computer. If you lose it, nobody can recover the files."
+    ? "Files are encrypted on this device before they go to Telegram. You need this passphrase on every new device. If you lose it, nobody can recover the files."
     : "This account already has a vault. Use the passphrase you chose when you created it.");
   $("pp-repeat").hidden = !s.newVault;
   text($("pp-button"), s.newVault ? "Create vault" : "Unlock");

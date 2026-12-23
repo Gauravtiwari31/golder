@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The start screen is drawn before the page is there, so it needs the colours of ui/phone/looks.css too.
+     tests/test_phone_looks.py finds a difference.
+     Only what is different while the phone is dark. -->
+<resources>
+    <style name="Look.blue" parent="Golder"><item name="markBg">#0e1526</item><item name="markSlab">#1f2b4d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#34436c</item></style>
+    <style name="Look.blue.auto"><item name="markBg">#000000</item><item name="markSlab">#1f2b4d</item><item name="markFill">#155eef</item><item name="markLight">#7ba6ff</item><item name="markEdge">#34436c</item></style>
+    <style name="Look.ocean" parent="Golder"><item name="markBg">#051719</item><item name="markSlab">#09454f</item><item name="markFill">#087d8f</item><item name="markLight">#6de8e7</item><item name="markEdge">#21636f</item></style>
+    <style name="Look.ocean.auto"><item name="markBg">#000000</item><item name="markSlab">#09454f</item><item name="markFill">#087d8f</item><item name="markLight">#6de8e7</item><item name="markEdge">#21636f</item></style>
+    <style name="Look.forest" parent="Golder"><item name="markBg">#0e170a</item><item name="markSlab">#203a26</item><item name="markFill">#3f7f46</item><item name="markLight">#c4e46d</item><item name="markEdge">#38573e</item></style>
+    <style name="Look.forest.auto"><item name="markBg">#000000</item><item name="markSlab">#203a26</item><item name="markFill">#3f7f46</item><item name="markLight">#c4e46d</item><item name="markEdge">#38573e</item></style>
+    <style name="Look.mint" parent="Golder"><item name="markBg">#041811</item><item name="markSlab">#014933</item><item name="markFill">#038258</item><item name="markLight">#92fed1</item><item name="markEdge">#046a4c</item></style>
+    <style name="Look.mint.auto"><item name="markBg">#000000</item><item name="markSlab">#014933</item><item name="markFill">#038258</item><item name="markLight">#92fed1</item><item name="markEdge">#046a4c</item></style>
+    <style name="Look.sunset" parent="Golder"><item name="markBg">#1e1006</item><item name="markSlab">#4b2338</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#6d3c54</item></style>
+    <style name="Look.sunset.auto"><item name="markBg">#000000</item><item name="markSlab">#4b2338</item><item name="markFill">#c64900</item><item name="markLight">#feb674</item><item name="markEdge">#6d3c54</item></style>
+    <style name="Look.cherry" parent="Golder"><item name="markBg">#1a1112</item><item name="markSlab">#302425</item><item name="markFill">#d72b49</item><item name="markLight">#fd959e</item><item name="markEdge">#4d3e3f</item></style>
+    <style name="Look.cherry.auto"><item name="markBg">#000000</item><item name="markSlab">#302425</item><item name="markFill">#d72b49</item><item name="markLight">#fd959e</item><item name="markEdge">#4d3e3f</item></style>
+    <style name="Look.rose" parent="Golder"><item name="markBg">#1e0e16</item><item name="markSlab">#651e43</item><item name="markFill">#cf2f80</item><item name="markLight">#febad9</item><item name="markEdge">#8b3661</item></style>
+    <style name="Look.rose.auto"><item name="markBg">#000000</item><item name="markSlab">#651e43</item><item name="markFill">#cf2f80</item><item name="markLight">#febad9</item><item name="markEdge">#8b3661</item></style>
+    <style name="Look.plum" parent="Golder"><item name="markBg">#16111d</item><item name="markSlab">#3b235d</item><item name="markFill">#8854d9</item><item name="markLight">#d2b4fc</item><item name="markEdge">#593d83</item></style>
+    <style name="Look.plum.auto"><item name="markBg">#000000</item><item name="markSlab">#3b235d</item><item name="markFill">#8854d9</item><item name="markLight">#d2b4fc</item><item name="markEdge">#593d83</item></style>
+    <style name="Look.gold" parent="Golder"><item name="markBg">#191304</item><item name="markSlab">#332a16</item><item name="markFill">#956a0a</item><item name="markLight">#ffd24e</item><item name="markEdge">#50452c</item></style>
+    <style name="Look.gold.auto"><item name="markBg">#000000</item><item name="markSlab">#332a16</item><item name="markFill">#956a0a</item><item name="markLight">#ffd24e</item><item name="markEdge">#50452c</item></style>
+    <style name="Look.coffee" parent="Golder"><item name="markBg">#1c1106</item><item name="markSlab">#483226</item><item name="markFill">#986748</item><item name="markLight">#eabe94</item><item name="markEdge">#684d3e</item></style>
+    <style name="Look.coffee.auto"><item name="markBg">#000000</item><item name="markSlab">#483226</item><item name="markFill">#986748</item><item name="markLight">#eabe94</item><item name="markEdge">#684d3e</item></style>
+    <style name="Look.graphite" parent="Golder"><item name="markBg">#131415</item><item name="markSlab">#2d2e30</item><item name="markFill">#707277</item><item name="markLight">#d6d7da</item><item name="markEdge">#48494b</item></style>
+    <style name="Look.graphite.auto"><item name="markBg">#000000</item><item name="markSlab">#2d2e30</item><item name="markFill">#707277</item><item name="markLight">#d6d7da</item><item name="markEdge">#48494b</item></style>
+    <style name="Look.midnight" parent="Golder"><item name="markBg">#030910</item><item name="markSlab">#1f273b</item><item name="markFill">#5271b3</item><item name="markLight">#abeeff</item><item name="markEdge">#37425a</item></style>
+    <style name="Look.midnight.auto"><item name="markBg">#000000</item><item name="markSlab">#1f273b</item><item name="markFill">#5271b3</item><item name="markLight">#abeeff</item><item name="markEdge">#37425a</item></style>
+</resources>
